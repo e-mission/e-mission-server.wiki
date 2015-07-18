@@ -72,7 +72,7 @@ However, it is a complex project with a lot of modules, so we present a high lev
        - `carbon.py`: carbon footprint for the user
        - `participation_score.py`: score focused mainly around engagement with the app, and confirming trips, with some components related to behavior change
        - `recommendation`: generate user recommendations based on a user's tour models and user models. This is a little more complex than the others, because we can use the feedback from the recommendations to modify the user model, so it is bidirectional
-- `front`: the user interface
+- `ui`: the user interface
   - `server`: the server side webapp
   - `phone`: the screens for the phone. It is not clear how these should be sent to the phone (whether as part of the sync, or just by loading from github). We will figure that out when we finish that part of the sync code. For now, this is a place to put the existing screens that we have.
     - `carbon`
@@ -85,18 +85,18 @@ However, it is a complex project with a lot of modules, so we present a high lev
         - app.js
         - controllers.js
     - `leaderboard`
-     - `index.html`
-     - `js`
+      - `index.html`
+      - `js`
         - `app.js`
         - `controllers.js`
     - `tour_model`
-     - `index.html`
-     - `js`
+      - `index.html`
+      - `js`
         - `leaflet.js`
         - `display.js`
     - `recommendations`
-     - `index.html`
-     - `js`
+      - `index.html`
+      - `js`
         - `leaflet.js`
         - `app.js`
         - `controllers.js`
