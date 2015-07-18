@@ -1,0 +1,52 @@
+The e-mission server project largely follows the standard python project structure.
+The various modules and the module structure is shown below:
+
+- `runAllTests`: UNIX and windows scripts to run all the tests
+- `e-mission-*py`: UNIX and windows wrappers that invoke python and ipython with the appropriate python paths
+- `conf`: Contains sample files that should be renamed
+  - `config.json`
+  - `net`
+    - auth: Keys for authentication services.
+      - google.json: Google is the only one that we have integrated with so far
+    - push: Keys for sending push notifications
+      - parse.json: We have currently integrated with parse for iOS push notifications. We can also try other providers, or roll our own builtin solution.
+  - `usercache`: Need to create if/when we integrate with other service providers
+  - `ext_service`: API keys for external services
+     - `moves`
+     - `facebook`: Once Sid integrates with it
+- `bin`: utility python scripts that call functions defined in the main module. These can be simple bash-like scripts that just contain a sequence of calls to the real functions. These are likely to be somewhat fragile, because they are only tested when run. But since the underlying libraries are tested regularly, fixing them should be as easy as matching the current method signature of the library.
+- `emission`
+  - `net`
+    - `api`
+      - `bottle.py`: lightweight webserver
+      - `webapp.py`: file which defines the API interface
+    - `auth`: provider of authentication services. We will use only JWT based authentication, but there are many providers. Or we can integrate with something like https://oauth.io/home
+      - `abstract.py`: abstract interface to the auth provider
+      - `none.py`: simple implementation that can be used for testing without registering for any keys
+      - `google.py`: google's provider
+      - potentially others if people want to add them
+    - `usercache`: bidirectional sync mechanism
+      - `abstract.py`: abstract interface to the user cache 
+      - `builtin.py`: builtin implementation using mongodb collections
+      - potentially others if people want to add them
+    - `ext_service`: calls to read data from external services
+       - `moves`: integration with the moves lifelogger
+         - `moves_sdk.py`: SDK for integrating with the moves API
+         - `collect.py`: our script that uses the SDK to pull data from moves
+         - `register.py`: our script that handles the OAuth workflow with moves
+       - `facebook`: similar integration, once Sid gets to it
+         - `facebook_sdk.py`
+         - `collect.py`
+         - `register.py`
+  - `storage`: Handling long-term storage
+    - `timeseries`: Storage of timeseries events
+      - `abstract.py`: abstract interface to the timeseries
+      - `builtin.py`: builtin implementation using MongoDB collections
+      - potentially others if we need performance improvements
+    - `decorations`: Meaningful decorations on the timeseries (see https://github.com/e-mission/e-mission-data-collection/wiki/Long-term-data-format-design-considerations). Do we need these in addition to wrapper classes? Think! What about different types of trips?
+      - `locations.py`
+      - `trips.py`: utility queries to traverse the trip hierarchy?
+      - `sections.py`
+  - `wrapper`: Simple wrappers that can load and store the documents in the database, with appropriate conversions
+  - `analysis`: The intelligence on top of the plumbing
+
