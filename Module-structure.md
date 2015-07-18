@@ -1,5 +1,7 @@
 The e-mission server project largely follows the standard python project structure.
-However, it is a complex project with a lot of modules, so we present a high level overview of the modules, their purpose, and their 
+However, it is a complex project with a lot of modules, so we present a high level overview of the modules, their structure and their purpose below. This representation might be more useful to visual thinkers.
+
+![A visual representation of the structure below](http://www.cs.berkeley.edu/~shankari/figs/e-mission-server-module-structure.png)
 
 - `runAllTests`: UNIX and windows scripts to run all the tests
 - `e-mission-*py`: UNIX and windows wrappers that invoke python and ipython with the appropriate python paths
