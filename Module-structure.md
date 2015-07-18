@@ -42,6 +42,9 @@ However, it is a complex project with a lot of modules, so we present a high lev
          - `facebook_sdk.py`
          - `collect.py`
          - `register.py`
+    - `push_notify`: push notifications
+      - `ios.py`: currently using parse
+      - `android.py`: if we want to use it for something specific...
   - `storage`: Handling long-term storage
     - `timeseries`: Storage of timeseries events
       - `abstract.py`: abstract interface to the timeseries
