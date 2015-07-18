@@ -1,23 +1,25 @@
 The e-mission server project largely follows the standard python project structure.
-The various modules and the module structure is shown below:
+However, it is a complex project with a lot of modules, so we present a high level overview of the modules, their purpose, and their 
 
 - `runAllTests`: UNIX and windows scripts to run all the tests
 - `e-mission-*py`: UNIX and windows wrappers that invoke python and ipython with the appropriate python paths
 - `conf`: Contains sample files that should be renamed
   - `config.json`
   - `net`
-    - auth: Keys for authentication services.
-      - google.json: Google is the only one that we have integrated with so far
-    - push: Keys for sending push notifications
-      - parse.json: We have currently integrated with parse for iOS push notifications. We can also try other providers, or roll our own builtin solution.
+    - `auth`: Keys for authentication services.
+      - `google.json`: Google is the only one that we have integrated with so far
+    - `push`: Keys for sending push notifications
+      - `parse.json`: We have currently integrated with parse for iOS push notifications. We can also try other providers, or roll our own builtin solution.
   - `usercache`: Need to create if/when we integrate with other service providers
   - `ext_service`: API keys for external services
      - `moves`
      - `facebook`: Once Sid integrates with it
+  - `analysis`: Various constants for the analysis
+     - `classification`: Constants for the trip and section segmentation
 - `bin`: utility python scripts that call functions defined in the main module. These can be simple bash-like scripts that just contain a sequence of calls to the real functions. These are likely to be somewhat fragile, because they are only tested when run. But since the underlying libraries are tested regularly, fixing them should be as easy as matching the current method signature of the library.
-- `emission`
-  - `net`
-    - `api`
+- `emission`: main python library
+  - `net`: communication with the outside world
+    - `api`: the webserver and our API interface to the outside world
       - `bottle.py`: lightweight webserver
       - `webapp.py`: file which defines the API interface
     - `auth`: provider of authentication services. We will use only JWT based authentication, but there are many providers. Or we can integrate with something like https://oauth.io/home
@@ -48,5 +50,48 @@ The various modules and the module structure is shown below:
       - `trips.py`: utility queries to traverse the trip hierarchy?
       - `sections.py`
   - `wrapper`: Simple wrappers that can load and store the documents in the database, with appropriate conversions
+  - `simulation`: generation of fake data based on various models
+    - `trip_generation`: generate trips based on tour models.
+    - other fake data streams???
   - `analysis`: The intelligence on top of the plumbing
-
+    - `plotting`: Libraries for plotting various things (locations, trips, sections, etc) using the framework du jour
+       - `pygmaps`: Plotting using google maps
+       - `leaflet`: Plotting using OSM + Leaflet
+    - `classification`: Various techniques for taking the streams of sensor data and "classifying" them. For our main use case, this involves segmenting them into trips and sections. For other streams, this could involve segmenting into areas of high and low fuel consumption, or good and bad pavement, or ???
+       - `mode_inference`: infer the mode of the segments based on various data
+    - `modelling`: analysis of classified data to determine models
+       - `tour_model`: model a user's tours
+       - `user_model`: model a user's preferences
+       - `anomaly_detection`: find anomalies that don't match the model?
+    - `results`: Condense the classifications and models into user facing summaries.
+       - `carbon.py`: carbon footprint for the user
+       - `participation_score.py`: score focused mainly around engagement with the app, and confirming trips, with some components related to behavior change
+       - `recommendation`: generate user recommendations based on a user's tour models and user models. This is a little more complex than the others, because we can use the feedback from the recommendations to modify the user model, so it is bidirectional
+- `front`: the user interface
+  - `server`: the server side webapp
+  - `phone`: the screens for the phone. It is not clear how these should be sent to the phone (whether as part of the sync, or just by loading from github). We will figure that out when we finish that part of the sync code. For now, this is a place to put the existing screens that we have.
+    - `carbon`
+      - `result_template.html`
+      - `js`
+        - `jquery` and so on and so forth
+    - `game`
+      - `index.html`
+      - `js`: ionic/angular javascript framework
+        - app.js
+        - controllers.js
+    - `leaderboard`
+     - `index.html`
+     - `js`
+        - `app.js`
+        - `controllers.js`
+    - `tour_model`
+     - `index.html`
+     - `js`
+        - `leaflet.js`
+        - `display.js`
+    - `recommendations`
+     - `index.html`
+     - `js`
+        - `leaflet.js`
+        - `app.js`
+        - `controllers.js`
