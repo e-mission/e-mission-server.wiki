@@ -10,12 +10,12 @@ However, it is a complex project with a lot of modules, so we present a high lev
   - `net`
     - `auth`: Keys for authentication services.
       - `google.json`: Google is the only one that we have integrated with so far
-    - `push`: Keys for sending push notifications
+    - `push_notify`: Keys for sending push notifications
       - `parse.json`: We have currently integrated with parse for iOS push notifications. We can also try other providers, or roll our own builtin solution.
-  - `usercache`: Need to create if/when we integrate with other service providers
-  - `ext_service`: API keys for external services
-     - `moves`
-     - `facebook`: Once Sid integrates with it
+    - `usercache`: Need to create if/when we integrate with other service providers
+    - `ext_service`: API keys for external services
+      - `moves`
+      - `facebook`: Once Sid integrates with it
   - `analysis`: Various constants for the analysis
      - `classification`: Constants for the trip and section segmentation
 - `bin`: utility python scripts that call functions defined in the main module. These can be simple bash-like scripts that just contain a sequence of calls to the real functions. These are likely to be somewhat fragile, because they are only tested when run. But since the underlying libraries are tested regularly, fixing them should be as easy as matching the current method signature of the library.
