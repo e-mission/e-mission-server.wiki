@@ -43,7 +43,7 @@ However, it is a complex project with a lot of modules, so we present a high lev
          - `collect.py`
          - `register.py`
     - `push_notify`: push notifications
-      - `ios.py`: currently using parse
+      - `ios_parse.py`: currently using parse
       - `android.py`: if we want to use it for something specific...
   - `storage`: Handling long-term storage
     - `timeseries`: Storage of timeseries events
