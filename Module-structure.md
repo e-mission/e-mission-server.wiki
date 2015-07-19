@@ -64,12 +64,15 @@ However, it is a complex project with a lot of modules, so we present a high lev
        - `pygmaps`: Plotting using google maps
        - `leaflet`: Plotting using OSM + Leaflet
     - `classification`: Various techniques for taking the streams of sensor data and "classifying" them. For our main use case, this involves segmenting them into trips and sections. For other streams, this could involve segmenting into areas of high and low fuel consumption, or good and bad pavement, or ???
-       - `mode_inference`: infer the mode of the segments based on various data
+       - `cleaning`:
+       - `segmentation`:
+       - `inference`: infer the mode of the segments based on various data
     - `modelling`: analysis of classified data to determine models
        - `tour_model`: model a user's tours
        - `user_model`: model a user's preferences
        - `anomaly_detection`: find anomalies that don't match the model?
     - `results`: Condense the classifications and models into user facing summaries.
+       - `precompute`: script to precompute all results ahead of time
        - `carbon.py`: carbon footprint for the user
        - `participation_score.py`: score focused mainly around engagement with the app, and confirming trips, with some components related to behavior change
        - `recommendation`: generate user recommendations based on a user's tour models and user models. This is a little more complex than the others, because we can use the feedback from the recommendations to modify the user model, so it is bidirectional
