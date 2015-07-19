@@ -35,7 +35,7 @@ However, it is a complex project with a lot of modules, so we present a high lev
       - potentially others if people want to add them
     - `ext_service`: calls to read data from external services
        - `moves`: integration with the moves lifelogger
-         - `moves_sdk.py`: SDK for integrating with the moves API
+         - `sdk.py`: SDK for integrating with the moves API
          - `collect.py`: our script that uses the SDK to pull data from moves
          - `register.py`: our script that handles the OAuth workflow with moves
        - `facebook`: similar integration, once Sid gets to it
@@ -54,7 +54,8 @@ However, it is a complex project with a lot of modules, so we present a high lev
       - `locations.py`
       - `trips.py`: utility queries to traverse the trip hierarchy?
       - `sections.py`
-  - `wrapper`: Simple wrappers that can load and store the documents in the database, with appropriate conversions
+  - `core`
+    - `wrapper`: Simple wrappers that can load and store the documents in the database, with appropriate conversions
   - `simulation`: generation of fake data based on various models
     - `trip_generation`: generate trips based on tour models.
     - other fake data streams???
