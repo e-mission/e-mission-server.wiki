@@ -20,6 +20,7 @@ However, it is a complex project with a lot of modules, so we present a high lev
      - `classification`: Constants for the trip and section segmentation
 - `bin`: utility python scripts that call functions defined in the main module. These can be simple bash-like scripts that just contain a sequence of calls to the real functions. These are likely to be somewhat fragile, because they are only tested when run. But since the underlying libraries are tested regularly, fixing them should be as easy as matching the current method signature of the library.
 - `emission`: main python library
+  - `client`: Ability to provide client or study specific defaults in addition to user-specific ones. *This currently in draft form and needs extensive thought and restructuring.*
   - `net`: communication with the outside world
     - `api`: the webserver and our API interface to the outside world
       - `bottle.py`: lightweight webserver
