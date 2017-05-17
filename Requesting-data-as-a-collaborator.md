@@ -35,8 +35,10 @@ Note that this data is very privacy-sensitive, so think through the answers care
 
 While it is possible to analyse the raw data, it is large, so you may want to load it into a database to work with. That will also allow you to write code that is compatible with the server, so that we can more easily incorporate your analysis into the standard e-mission server.
 
-Follow the README and install e-mission server.
+### Install the server ###
+Follow the README and install e-mission server locally on your own laptop.
 
+### Load the data ###
 Load the data into your local database. Since this data contains information from mutiple users, and you presumably want to retain the uuids, to correlate with other surveys that you might have performed, you should use the `load_multi_timeline_for_range.py` script. Since there are multiple files, the timeline will typically be a directory, and you should pass in the prefix. For example, if the user files are `all_users_sep_dec_2016/dump_0109c47b-e640-411e-8d19-e481c52d7130`, `all_users_sep_dec_2016/dump_026f8d13-4d7a-4f8f-8d35-0ec22b0f8f8b, ...,` you should run the following command line.
 
 ```
@@ -48,8 +50,19 @@ As discussed earlier, these timelines also contain analysis results, so there is
 timeline contains analysis results, no need to run the intake pipeline
 ```
 
-You can also remove the data by using bin/purge_database_json.py, which will delete everything, or bin/debug/purge_multi_timeline_for_range.py, which will only delete the entries in that timeline - e.g.
+You can also remove the data by using `bin/purge_database_json.py`, which will delete everything, or `bin/debug/purge_multi_timeline_for_range.py`, which will only delete the entries in that timeline - e.g.
 
 ```
 ./e-mission-py.bash bin/debug/purge_multi_timeline_for_range.py all_users_sep_dec_2016
 ```
+
+### Play with the data ###
+
+An example ipython notebook that shows data access parameters is at
+https://github.com/e-mission/e-mission-server/blob/master/Timeseries_Sample.ipynb
+
+It has examples on how to access raw data, processed data, and plot points.
+Please use the timeseries interfaces as opposed to direct mongodb queries wherever possible.
+That will make it easier to migrate to other, more scalable timeseries later.
+
+Let @shankari know if you have any further questions...
