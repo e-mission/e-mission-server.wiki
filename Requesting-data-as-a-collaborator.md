@@ -1,11 +1,15 @@
-The consent document for e-mission (https://e-mission.eecs.berkeley.edu/consent) allows the platform owner (@shankari in this case) to share de-linked raw data with other collaborators for research. This document provides the procedure to request access to such data.
+The consent document for e-mission (https://e-mission.eecs.berkeley.edu/consent) allows the platform owner (@shankari in this case) to share de-linked raw data with other collaborators for research.
+
+> Time-delayed subsets of individual trajectory data, associated with their UUIDs but not email addresses, may by shared with collaborators, or released as research datasets to the community from time to time. If this is done, the time delay for sharing with collaborators will be at least one month, and the time delay for releasing to the community will be at least one year. Both collaborators and researchers will be asked to agree that they will publish only aggregate, non personally identifiable results, and will not re-share the data with others. 
+
+This document provides the procedure to request access to such data.
 
 ## Setup GPG ##
 
 We will send and receive data encrypted/signed using GPG.
 1. The steps for creating a GPG keypair are at https://www.gnupg.org/gph/en/manual/c14.html.
 1. Create a keypair and export it.
-1. Send me the public key via email.
+1. Send me (@shankari, shankari@eecs.berkeley.edu) the public key via email.
 
 ## Data request ##
 
@@ -17,11 +21,11 @@ Next, you need to formally request access by filling out a pdf form.
 1. Also sign it electronically https://www.gnupg.org/gph/en/manual/x135.html
 1. Encrypt it using my public key https://www.gnupg.org/gph/en/manual/x110.html and send it to me
 
-If all of this works, we know that we have bi-directional encrypted communication over email.
+If all of this works, we know that we have bi-directional encrypted communication over email. Make sure to encrypt any privacy sensitive information (e.g. subsets of data for debugging) that you send to me in the future.
 
 ## Data retrieval ##
 
-As you can see from the consent document, you can get access to data that is time-delayed by 3 months.
+As you can see from the consent document, you can get access to data that is time-delayed by 1 months.
 
 1. I will upload an encrypted zip file with ~ 3 months of data to google drive and send you a link.
 1. You need to decrypt it just like you decrypted the pdf form.
@@ -29,7 +33,7 @@ As you can see from the consent document, you can get access to data that is tim
 1. The data will typically contain both raw sensed data (e.g. `background/location`) and processed data (e.g. `analysis/cleaned_trip`)
 1. Data formats for the json objects are at `emission/core/wrapper` (e.g. `emission/core/wrapper/location.py` and `emission/core/wrapper/cleanedtrip.py`)
 
-Note that this data is very privacy-sensitive, so think through the answers carefully on the form carefully and make sure that you follow them. Treat the data as you would like your data to be treated.
+Note that this data is very privacy-sensitive, so think through the answers carefully on the request form carefully and make sure that you follow them. Treat the data as you would like your data to be treated.
 
 ## Data analysis ##
 
@@ -68,4 +72,4 @@ That will make it easier to migrate to other, more scalable timeseries later.
 Again, data formats are at 
 https://github.com/e-mission/e-mission-server/tree/master/emission/core/wrapper
 
-Let @shankari know if you have any further questions...
+Let me (@shankari) know if you have any further questions...
