@@ -19,7 +19,7 @@ Next, you need to formally request access by filling out a pdf form.
 
 If all of this works, we know that we have bi-directional encrypted communication over email.
 
-## Obtain the data ##
+## Data retrieval ##
 
 As you can see from the consent document, you can get access to data that is time-delayed by 3 months.
 
@@ -31,7 +31,7 @@ As you can see from the consent document, you can get access to data that is tim
 
 Note that this data is very privacy-sensitive, so think through the answers carefully on the form carefully and make sure that you follow them. Treat the data as you would like your data to be treated.
 
-## Analysing the data ##
+## Data analysis ##
 
 While it is possible to analyse the raw data, it is large, so you may want to load it into a database to work with. That will also allow you to write code that is compatible with the server, so that we can more easily incorporate your analysis into the standard e-mission server.
 
