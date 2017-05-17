@@ -65,4 +65,7 @@ It has examples on how to access raw data, processed data, and plot points.
 Please use the timeseries interfaces as opposed to direct mongodb queries wherever possible.
 That will make it easier to migrate to other, more scalable timeseries later.
 
+Again, data formats are at 
+https://github.com/e-mission/e-mission-server/tree/master/emission/core/wrapper
+
 Let @shankari know if you have any further questions...
