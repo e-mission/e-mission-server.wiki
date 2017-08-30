@@ -205,9 +205,7 @@ $ sudo mount /dev/mapper/xvdf /mnt/e-mission-primary-db
 
 ### Running behind a reverse proxy/load balancer ###
 
-You can also choose to run the server behind a reverse proxy/load balancer such
-as `ngnix`. In that case, the actual e-mission server will continue to run over
-http. However, in order to make the development flow smoother, if the server is running over HTTP as opposed to HTTPS, it has no security. The JWT basically consists of the user email in plain text. This means that anybody who knows a users' email access can download their detailed timeline. This is very bad.
+You can also choose to run the server behind a reverse proxy/load balancer such as `ngnix`. In that case, the actual e-mission server will continue to run over HTTP. However, in order to make the development flow smoother, if the server is running over HTTP as opposed to HTTPS, it has no security. It uses the `dummy-dev` authentication method, which returns the user email as the (dummy) authentication token. This means that anybody who knows a users' email address can download their detailed timeline. This is very bad.
 
 To force authentication, edit `emission/net/api/cfc_webapp.py` and set `skipAuth = False`.
 
@@ -223,13 +221,21 @@ To force authentication, edit `emission/net/api/cfc_webapp.py` and set `skipAuth
 
 You can also choose to run the database on a different server for greater scalability.
 In that case, you need to change this line from `emission/core/get_database.py`
-from `localhost` to your database server IP.
+from `localhost` to your database server.
+
+```
+_current_db = MongoClient('localhost').Stage_database
+```
+
+The easiest option is to connect using the DB server hostname/IP - e.g.
+
+```
+_current_db = MongoClient('192.168.0.5').Stage_database
+```
+
+but you can also use more complex configurations if your DB server is sharded, for example. A full list of the connection options is at http://api.mongodb.com/python/2.7/api/pymongo/mongo_client.html#pymongo.mongo_client.MongoClient
 
 Make sure to set up a NAT and put your database server into it to reduce the
 risk of unauthorized access.
 
 TODO: Use a config setting instead of requiring code edits
-
-```
-_current_db = MongoClient('localhost').Stage_database
-```
