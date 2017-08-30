@@ -70,6 +70,9 @@ This is configured in `conf/net/keys.json`. Add the keys corresponding to the
 ones that you configured in the client. If you are using bottle directly, your
 SSL certificate and private key go in here as well.
 
+- If you are deploying a new UI on the existing e-mission app, you need to ask me to generate google client keys.
+- If you are deploying your own app, register your app in the google developer console and generate your own client keys.
+
 #### Configuring push ####
 We use silent push notifications on iOS as a backup in case the visit
 notifications don't work (there have been some reports of this on iPhone7
