@@ -9,7 +9,7 @@ Install the server following the development dependencies (https://github.com/e-
 - Install NTP (https://help.ubuntu.com/lts/serverguide/NTP.html). If this is
   not done, the server can become too far out of sync with the client, and we
   end up with errors related to expired tokens
-- If running on a cloud provider, you can choose to <a href="#cryptfs-suggested">install an encrypted
+- If running on a cloud provider, note that the cloud provider admins by looking at the disk image directly. you can choose to <a href="#cryptfs-suggested">install an encrypted
   filesystem to store the data</a>
 - At this point, the server has three filesystems
   - `usfs`: unencrypted system fs (e.g. `/usr/bin`)
@@ -20,7 +20,11 @@ Install the server following the development dependencies (https://github.com/e-
   tarball without worrying about `sudo`.
   - install dependencies using `pip` after installing anaconda, so that the
     modules are installed into the anaconda distribution
-- change `mongodb.conf` to point to a data directory on `epfs`
+- change `mongodb.conf` to point to data and log directory on `epfs` - e.g.
+    ```
+    dbpath=/mnt/e-mission-primary-db/mongodb
+    logpath=/mnt/e-mission-primary-db/mongodb/logs/mongod.log
+    ```
     - restart `mongod`
 - check out the source code on `epfs` since the configuration contains access keys
 
@@ -46,6 +50,19 @@ the wsgiserver file. For scalability, you can also choose to run <a href=#runnin
 
 ```
 $ cp api/wsgiserver2.py <dist-packages>/cherrypy/wsgiserver/wsgiserver2.py
+```
+
+Also, now that we decode the JWTs locally, we need to use the oauth2client, which requires the PyOpenSSL library. This can be installed on ubuntu using the python-openssl package, but then it is not accessible using the anaconda distribution. In order to enable it for the conda distribution as well, use
+
+```
+$ conda install pyopenssl
+```
+
+Also, installing via requirements.txt does not appear to install all of the requirements for the google-api-client. If you get mysterious "Invalid token" errors for tokens that are correctly validated by the backup URL method, try to uninstall and reinstall with the `--upgrade` option.
+
+```
+$ pip uninstall google-api-python-client
+$ pip install --upgrade google-api-python-client
 ```
 
 #### Configuring authentication ####
@@ -141,7 +158,7 @@ using `cron`.
 
 ### cryptfs (suggested) ###
 If you are running your server on a cloud provider, and want to ensure that the
-cloud provider does not have access to your data, you can use an encrypted
+cloud provider cannot access your data by looking at the files directly, you need to encrypt your filesystem. Some cloud providers provide encrypted storage solutions such as EBS on AWS, but they do not allow you to specify the encryption key. In order to have more control, you can use an encrypted
 filesystem such as cryptfs. Instructions for using cryptfs on ubuntu are at
 http://sleepyhead.de/howto/?href=cryptpart
 
@@ -187,9 +204,9 @@ $ sudo mount /dev/mapper/xvdf /mnt/e-mission-primary-db
 
 You can also choose to run the server behind a reverse proxy/load balancer such
 as `ngnix`. In that case, the actual e-mission server will continue to run over
-http. But while running over http, the server skips authorization, to make it
-easy for developers. To force authentication, edit
-`emission/net/api/cfc_webapp.py` and set this line to False.
+http. However, in order to make the development flow smoother, if the server is running over HTTP as opposed to HTTPS, it has no security. The JWT basically consists of the user email in plain text. This means that anybody who knows a users' email access can download their detailed timeline. This is very bad.
+
+To force authentication, edit `emission/net/api/cfc_webapp.py` and set `skipAuth = False`.
 
 ```
 818       # not really an important use case now, and it makes people have to change
