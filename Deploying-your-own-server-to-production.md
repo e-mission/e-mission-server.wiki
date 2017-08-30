@@ -1,0 +1,215 @@
+Projects that want to control their own data under protocols different from e-mission, can run their own copy of e-mission. The e-mission server is easy to install on a laptop for local development, and the same steps can be used to install a basic server on *nix for small projects. This page lists the few additional steps for such a deployment. It also provides recommendations for <a href="#suggested-improvements">more complex deployments</a>. All the software is fairly standard, so the published documentation can form the basis of additional customization.
+
+## Basic instructions ##
+
+### Development installation ###
+Install the server following the development dependencies (https://github.com/e-mission/e-mission-server#dependencies) and installation instructions (https://github.com/e-mission/e-mission-server#development)
+
+### Upgrade to production ###
+- Install NTP (https://help.ubuntu.com/lts/serverguide/NTP.html). If this is
+  not done, the server can become too far out of sync with the client, and we
+  end up with errors related to expired tokens
+- If running on a cloud provider, you can choose to <a href="#cryptfs-suggested">install an encrypted
+  filesystem to store the data</a>
+- At this point, the server has three filesystems
+  - `usfs`: unencrypted system fs (e.g. `/usr/bin`)
+  - `uhfs`: unencrypted home fs (e.g. `/home/ubuntu`)
+  - `edfs`: encrypted data file system, if you chose to encrypt data (e.g. `/mnt/e-mission-primary-db`)
+- mongodb can be installed on `usfs`. This is the default if installing from a package manager
+- anaconda can be installed on `uhfs`. This makes it easy to install from a
+  tarball without worrying about `sudo`.
+  - install dependencies using `pip` after installing anaconda, so that the
+    modules are installed into the anaconda distribution
+- change `mongodb.conf` to point to a data directory on `epfs`
+    - restart `mongod`
+- check out the source code on `epfs` since the configuration contains access keys
+
+### Configure the server ###
+All server configuration files are in `conf`. You need to copy the sample files - e.g.
+
+```
+$ cp conf/net/ext_service/habitica.json.sample conf/net/ext_service/habitica.json
+```
+
+#### Configuring the webserver ####
+
+The only config file which is not a `.sample` file is
+`conf/net/api/webserver.conf` and is the only one that is strictly required. By
+default, the server runs over `http`. But for production systems, you should
+really use SSL. It's really easy to use SSL, with services like
+https://letsencrypt.org/2014/11/18/announcing-lets-encrypt.html. Just do it
+now.
+
+We use cherrypy to provide SSL support. The default version of cherrypy in the
+anaconda distribution had some issues, so I've checked in a working version of
+the wsgiserver file. For scalability, you can also choose to run <a href=#running-behind-a-reverse-proxyload-balancer>behind a reverse proxy, or <a href="#running-the-database-on-a-different-server">run your database on a different server</a>.
+
+```
+$ cp api/wsgiserver2.py <dist-packages>/cherrypy/wsgiserver/wsgiserver2.py
+```
+
+#### Configuring authentication ####
+This is configured in `conf/net/keys.json`. Add the keys corresponding to the
+ones that you configured in the client. If you are using bottle directly, your
+SSL certificate and private key go in here as well.
+
+#### Configuring push ####
+We use silent push notifications on iOS as a backup in case the visit
+notifications don't work (there have been some reports of this on iPhone7
+devices). So configuring push is a good idea to avoid excessive power drain on
+iOS.
+
+Push notifications are configured in `conf/net/ext_service/push.json`.
+
+- If you are deploying a new UI on the existing e-mission app, ask me for the
+  auth token.
+- If you are deploying your own app, create an ionic account, register your
+  app, and obtain an auth token for push.
+
+
+#### Configuring other services ####
+The server has a number of integrations with both internal and external
+services - e.g. nominatim, habitica, push notifications, etc. The relevant
+configurations are in the `conf/net/int_services` and `conf/net/ext_services`
+directories. Since these are integrations, they are not core to the
+functionality of the server, and can be configured as desired.
+
+#### Configuring logs ####
+The sample log configuration is intended to be reasonable. The one caveat is
+that it logs to `/var/tmp` by default which is unencrypted. So if deployed on a
+cloud server, the cloud admins can see the logs and try to reconstruct the
+data. So to be really careful, the logs should also be set to a location on
+`edfs` - e.g. setup
+
+```
+$ sudo cryptsetup -y luksFormat /dev/xvdc
+$ sudo cryptsetup luksOpen /dev/xvdc xvdc
+$ sudo mount /dev/mapper/xvdc /mnt/logs
+```
+
+and then change the config to point to `/mnt/logs`, e.g.
+
+```
+"filename": "/mnt/logs/emission/intake-errors.log.gz"
+```
+
+### Starting processes ###
+The server needs three ongoing processes.
+
+#### The webserver ####
+  It would be good to have this set up with a watchdog so that it can
+  automatically restart if it goes down (e.g. due to out of memory errors).  I
+  use the `supervisord` watchdog (http://supervisord.org/). If you want to use
+  the same, the e-mission configuration that I use is
+
+    ```
+    [program:emissionpy]
+    command=sudo ./e-mission-py.bash emission/net/api/cfc_webapp.py
+    directory=/mnt/e-mission/e-mission-server
+    autostart=true
+    autorestart=true
+    stderr_logfile=/mnt/logs/emission/emissionpy.err.log
+    stdout_logfile=/mnt/logs/emission/emissionpy.out.log
+    ```
+  where `/mnt/e-mission/` and `/mnt/logs` are separate encrypted filesystems.
+
+#### The analysis pipeline ####
+
+This pipeline segments the trips, segments legs within the trips, smoothes,
+assigns modes, etc. It is run via a cronjob. You can customize the frequency of
+the cronjob depending on the load on the server. A typical `cronjob` that runs once a day is
+
+```
+@daily cd /mnt/e-mission/e-mission-server && PYTHONPATH=. /home/ubuntu/anaconda/bin/python bin/intake_multiprocess.py 3 >> /mnt/logs/emission/intake.stdinout 2>&1
+```
+
+#### The iOS silent push ####
+As described earlier, we use iOS silent push as a backup for trip end
+detection. We also use it to trigger periodic syncs, and we allow users to
+configure their sync frequencies. So we need to have scripts that generate
+pushes for all iOS phones for the supported sync frequencies. This is also done
+using `cron`.
+
+```
+*/1 * * * * cd /mnt/e-mission/e-mission-server && PYTHONPATH=. /home/ubuntu/anaconda/bin/python bin/push/silent_ios_push.py 60 >> /home/e-mission/silent_ios_push.stdinoutlog 2>&1
+*/10 * * * * cd /mnt/e-mission/e-mission-server && PYTHONPATH=. /home/ubuntu/anaconda/bin/python bin/push/silent_ios_push.py 600 >> /home/e-mission/silent_ios_push.stdinoutlog 2>&1
+*/30 * * * * cd /mnt/e-mission/e-mission-server && PYTHONPATH=. /home/ubuntu/anaconda/bin/python bin/push/silent_ios_push.py 1800 >> /home/e-mission/silent_ios_push.stdinoutlog 2>&1
+@hourly cd /mnt/e-mission/e-mission-server && PYTHONPATH=. /home/ubuntu/anaconda/bin/python bin/push/silent_ios_push.py 3600 >> /home/e-mission/silent_ios_push.stdinoutlog 2>&1
+```
+
+## Suggested improvements ##
+
+### cryptfs (suggested) ###
+If you are running your server on a cloud provider, and want to ensure that the
+cloud provider does not have access to your data, you can use an encrypted
+filesystem such as cryptfs. Instructions for using cryptfs on ubuntu are at
+http://sleepyhead.de/howto/?href=cryptpart
+
+#### EBS example ####
+For example, if you wanted to store your data on an EBS drive on amazon, you would use the following steps:
+- Create new EBS storage using AWS console
+- Attach the storage to the server (say as `/dev/xvdf`)
+- Check that the storage is empty 
+    ```
+    sudo file -s /dev/xvdf
+    Data
+    ```
+- Confirm that your server supports cryptfs
+    ```
+    ubuntu@ip-10-203-173-119:/home/e-mission$ cryptsetup --help | grep luks
+                                          for luksFormat
+      -M, --type=STRING                   Type of device metadata: luks, plain,
+    ...
+    ```
+- Create an encrypted filesystem on the disk
+    ```
+    sudo cryptsetup -y luksFormat /dev/xvdf
+    sudo cryptsetup luksOpen /dev/xvdf xvdf
+    sudo mkfs -t ext4 /dev/mapper/xvdf
+    ```
+- Mount it on the server
+    ```
+    sudo mkdir -p /mnt/e-mission-primary-db
+    sudo mount /dev/mapper/xvdf /mnt/e-mission-primary-db/
+    ```
+
+#### Decrypt + mount after reboot ####
+Note that if you encrypt the filesystem, you will need to decrypt the
+filesystem every time you reboot to allow the OS to continue accessing the data
+on it.
+
+```
+$ sudo cryptsetup luksOpen /dev/xvdf xvdf
+$ sudo mount /dev/mapper/xvdf /mnt/e-mission-primary-db
+```
+
+### Running behind a reverse proxy/load balancer ###
+
+You can also choose to run the server behind a reverse proxy/load balancer such
+as `ngnix`. In that case, the actual e-mission server will continue to run over
+http. But while running over http, the server skips authorization, to make it
+easy for developers. To force authentication, edit
+`emission/net/api/cfc_webapp.py` and set this line to False.
+
+```
+818       # not really an important use case now, and it makes people have to change
+819       # two values and increases the chance of bugs. So let's key the auth skipping from this as well.
+820       skipAuth = True
+821       print "Running with HTTPS turned OFF, skipAuth = True"
+822
+```
+
+### Running the database on a different server ###
+
+You can also choose to run the database on a different server for greater scalability.
+In that case, you need to change this line from `emission/core/get_database.py`
+from `localhost` to your database server IP.
+
+Make sure to set up a NAT and put your database server into it to reduce the
+risk of unauthorized access.
+
+TODO: Use a config setting instead of requiring code edits
+
+```
+_current_db = MongoClient('localhost').Stage_database
+```
