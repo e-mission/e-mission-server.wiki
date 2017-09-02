@@ -3,7 +3,14 @@ Projects that want to control their own data under protocols different from e-mi
 ## Basic instructions ##
 
 ### Development installation ###
-Install the server following the development dependencies (https://github.com/e-mission/e-mission-server#dependencies) and installation instructions (https://github.com/e-mission/e-mission-server#development)
+Install the server following the development dependencies (https://github.com/e-mission/e-mission-server#dependencies) and installation instructions (https://github.com/e-mission/e-mission-server#development). Note that:
+> deployment is as simple as pulling from the repo to the real server and changing the config files slightly.
+
+```
+$ git clone https://github.com/e-mission/e-mission-server.git
+```
+
+While following the instructions to start the server, make sure to point to the python binary from the anaconda distribution.
 
 ### Upgrade to production ###
 - Install NTP (https://help.ubuntu.com/lts/serverguide/NTP.html). If this is
