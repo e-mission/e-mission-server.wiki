@@ -121,7 +121,7 @@ and then change the config to point to `/mnt/logs`, e.g.
 ```
 
 ### Starting processes ###
-The server needs three ongoing processes.
+The server needs three ongoing processes. The instructions here are for *nix systems. I've filled in what I've found for Windows equivalents, but they are untested. Any Windows installers, please correct them as required.
 
 #### The webserver ####
   It would be good to have this set up with a watchdog so that it can
@@ -140,15 +140,29 @@ The server needs three ongoing processes.
     ```
   where `/mnt/e-mission/` and `/mnt/logs` are separate encrypted filesystems.
 
+##### Windows #####
+The suggestion to replace supervisord is to use honcho or a windows service. Note that there might be tricky things to do with a batch file and polling to actually get watchdog functionality. Alternatively, you can use cygwin and apparently then supervisord just works.
+https://stackoverflow.com/questions/7629813/is-there-windows-analog-to-supervisord
+
 #### The analysis pipeline ####
 
-This pipeline segments the trips, segments legs within the trips, smoothes,
-assigns modes, etc. It is run via a cronjob. You can customize the frequency of
-the cronjob depending on the load on the server. A typical `cronjob` that runs once a day is
+This pipeline segments the trips, segments legs within the trips, smoothes, assigns modes, etc. It is run via a cronjob. You can customize the frequency of the cronjob depending on the load on the server. A typical `cronjob` that runs once a day is
 
 ```
 @daily cd /mnt/e-mission/e-mission-server && PYTHONPATH=. /home/ubuntu/anaconda/bin/python bin/intake_multiprocess.py 3 >> /mnt/logs/emission/intake.stdinout 2>&1
 ```
+
+##### Windows #####
+The suggestion to replace cron is to use the scheduled tasks from the control panel, or the schtasks cmdlets from Windows powershell.
+
+https://stackoverflow.com/questions/132971/what-is-the-windows-version-of-cron
+
+https://technet.microsoft.com/en-us/library/cc725744(v=ws.11).aspx
+
+You can also install cygwin and get it to work with some effort.
+
+https://stackoverflow.com/questions/707184/how-do-you-run-a-crontab-in-cygwin-on-windows
+
 
 #### The iOS silent push ####
 As described earlier, we use iOS silent push as a backup for trip end
@@ -163,6 +177,8 @@ using `cron`.
 */30 * * * * cd /mnt/e-mission/e-mission-server && PYTHONPATH=. /home/ubuntu/anaconda/bin/python bin/push/silent_ios_push.py 1800 >> /home/e-mission/silent_ios_push.stdinoutlog 2>&1
 @hourly cd /mnt/e-mission/e-mission-server && PYTHONPATH=. /home/ubuntu/anaconda/bin/python bin/push/silent_ios_push.py 3600 >> /home/e-mission/silent_ios_push.stdinoutlog 2>&1
 ```
+##### Windows #####
+These are also cronjobs so the same techniques as the previous section (https://github.com/e-mission/e-mission-server/wiki/Deploying-your-own-server-to-production/_edit#windows-1) apply.
 
 ## Suggested improvements ##
 
