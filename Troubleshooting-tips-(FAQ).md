@@ -30,3 +30,51 @@ are empty
 
 If you don't see those messages for a particular user, you need to look back and find the error that occurred earlier in the pipeline. If you do see these messages, you should be able to the timeline for those days on the phone. 
 
+#### Check 2: Is there any error in the webserver? ####
+
+The webserver logs are in the same location as the intake pipeline logs. The webserver is multi-threaded, so the thread id is part of the log message - e.g.
+
+```
+Formatted time:         LEVEL:   threadid:    message
+2017-09-17 04:59:48,096:DEBUG:140063347021568:Called timeline.getTrips/2017-09-16
+```
+
+They also have a `START` and `END` log bookending every call, and the `END` log message also shows the UUID - e.g.
+
+```
+2017-09-30 17:54:19,218:DEBUG:140063355414272:START POST /timeline/getTrips/2017-08-12
+2017-09-30 17:54:19,269:DEBUG:140063355414272:END POST /timeline/getTrips/2017-08-12 f973520d-a339-44c8-bc02-6e35430a7b63 0.0516500473022
+```
+
+And to map the username to the UUID (if you are testing), or the UUID to the username (if you want to see who was affected by an error), you can use the UUID database - e.g.
+
+```
+$ ~/e-mission-server$ ./e-mission-ipy.bash
+Python 2.7.13 |Anaconda custom (64-bit)| (default, Dec 20 2016, 23:09:15)
+Type "copyright", "credits" or "license" for more information.
+
+IPython 5.3.0 -- An enhanced Interactive Python.
+?         -> Introduction and overview of IPython's features.
+%quickref -> Quick reference.
+help      -> Python's own help system.
+object?   -> Details about 'object', use 'object??' for extra details.
+
+In [1]: import emission.core.get_database as edb
+
+In [2]: from uuid import UUID
+
+In [4]: edb.get_uuid_db().find_one({"uuid": UUID("f973520d-a339-44c8-bc02-6e35430a7b63")
+   ...: })
+Out[4]:
+{u'_id': ObjectId('59a5965d22e316f169fc2b8f'),
+ u'update_ts': datetime.datetime(2017, 9, 30, 8, 57, 52, 33000),
+ u'user_email': u'<redacted>',
+ u'uuid': UUID('f973520d-a339-44c8-bc02-6e35430a7b63')}
+
+In [5]: edb.get_uuid_db().find_one({"user_email": "<redacted>"})
+Out[5]:
+{u'_id': ObjectId('59a5965d22e316f169fc2b8f'),
+ u'update_ts': datetime.datetime(2017, 9, 30, 8, 57, 52, 33000),
+ u'user_email': u'<redacted>',
+ u'uuid': UUID('f973520d-a339-44c8-bc02-6e35430a7b63')}
+```
