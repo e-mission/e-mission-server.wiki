@@ -1,8 +1,10 @@
-#### Trips on the phone stay in _draft_ (green background) forever ####
+### Trips on the phone stay in _draft_ (green background) forever ###
 
 Trips are converted from draft -> processed when the intake pipeline has been run successfully on them.
 - Instructions for running the intake pipeline for a single user (in debug mode): https://github.com/e-mission/e-mission-server#quick-start
 - Instructions for running the intake pipeline as part of a cronjob: https://github.com/e-mission/e-mission-server/wiki/Deploying-your-own-server-to-production#the-analysis-pipeline
+
+#### Check 1: Was there an error while running the pipeline? ####
 
 The pipeline run logs are in the location configured in https://github.com/e-mission/e-mission-server/wiki/Deploying-your-own-server-to-production#configuring-logs (`/var/tmp`) by default. The logs are automatically compressed and should be viewed using `zless`/`bzless` or `zcat`/`bzcat`.
 
@@ -27,3 +29,4 @@ are empty
 ```
 
 If you don't see those messages for a particular user, you need to look back and find the error that occurred earlier in the pipeline. If you do see these messages, you should be able to the timeline for those days on the phone. 
+
