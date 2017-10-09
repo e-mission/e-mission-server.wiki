@@ -1,3 +1,129 @@
+### Is the data getting to the server correctly? ###
+
+All background communication to the server happens using the usercache, we pull
+data periodically using `/usercache/get` and push data periodically using
+`/usercache/put`. We only push data if there is any to push, so
+`/usercache/put` calls are much less frequent than `/usercache/get` calls.
+
+#### Anatomy of a successful `/usercache/put` call ####
+If you don't see all these steps, the push failed, and it failed at the first missing/incomplete step
+
+##### on standard output ####
+
+On standard output, you will see the `START` and `END` messages for the calls.
+Note that the calls are in parallel since we support multi-threading through
+cherrypy.
+
+```
+START 2017-10-09 13:50:46.520373 POST /usercache/put
+START 2017-10-09 13:50:46.545886 POST /usercache/get
+END 2017-10-09 13:50:46.581072 POST /usercache/get 236128e8-8c5e-405f-a4f9-1719bf181007 0.0348310470581
+END 2017-10-09 13:50:47.154538 POST /usercache/put 236128e8-8c5e-405f-a4f9-1719bf181007 0.634107112885
+```
+
+Then, the webserver log has the start of the call
+
+```
+2017-10-08 17:45:57,927:DEBUG:139922601957120:START POST /usercache/put
+2017-10-08 17:45:57,928:DEBUG:139922601957120:Called userCache.put
+```
+
+The mapping from the email to the uuid
+
+```
+2017-10-08 17:45:57,979:DEBUG:139922601957120:Found user email shankari@berkeley.edu
+2017-10-08 17:45:57,979:DEBUG:139922601957120:user_uuid ea59084e-11d4-4076-9252-3b9a29ce35e0
+```
+
+And then the actual entries. The examples here are for the `config/consent`,
+`stats/client_nav_event` and `background/battery` keys. Note that we haven't
+seen location entries yet.
+
+```
+2017-10-08 17:45:58,092:DEBUG:139922601957120:Updated result for user = ea59084e-11d4-4076-9252-3b9a29ce35e0, key = config/consent, write_ts = 1499293551.84 = {'updatedExisting': True, u'nModified': 0, u'ok': 1, u'n': 1}
+2017-10-08 17:45:58,105:DEBUG:139922601957120:Updated result for user = ea59084e-11d4-4076-9252-3b9a29ce35e0, key = stats/client_nav_event, write_ts = 1507410331.98 = {'updatedExisting': False, u'nModified': 0, u'ok': 1, u'upserted': ObjectId('59da6456cb17471ac0bc8ef7'), u'n': 1}
+2017-10-08 17:45:58,112:DEBUG:139922601957120:Updated result for user = ea59084e-11d4-4076-9252-3b9a29ce35e0, key = background/battery, write_ts = 1507410332.0 = {'updatedExisting': False, u'nModified': 0, u'ok': 1, u'upserted': ObjectId('59da6456cb17471ac0bc8ef8'), u'n': 1}
+```
+
+Finally, here are some `background/location`, `background/filtered_location`
+and `background/motion_activity` entries.
+
+```
+2017-10-08 17:45:59,146:DEBUG:139922601957120:Updated result for user = ea59084e-11d4-40 76-9252-3b9a29ce35e0, key = background/location, write_ts = 1507481639.3 = {'updatedExisting': False, u'nModified': 0, u'ok': 1, u'upserted': ObjectId('59da6457cb17471ac0bc8f48 '), u'n': 1}
+2017-10-08 17:45:59,150:DEBUG:139922601957120:Updated result for user = ea59084e-11d4-4076-9252-3b9a29ce35e0, key = background/motion_activity, write_ts = 1507481639.39 = {'updatedExisting': False, u'nModified': 0, u'ok': 1, u'upserted': ObjectId('59da6457cb17471ac0bc8f49'), u'n': 1}
+2017-10-08 17:45:59,152:DEBUG:139922601957120:Updated result for user = ea59084e-11d4-4076-9252-3b9a29ce35e0, key = background/filtered_location, write_ts = 1507481639.47 = {'updatedExisting': False, u'nModified': 0, u'ok': 1, u'upserted': ObjectId('59da6457cb17471ac0bc8f4a'), u'n': 1}
+2017-10-08 17:45:59,155:DEBUG:139922601957120:Updated result for user = ea59084e-11d4-4076-9252-3b9a29ce35e0, key = background/motion_activity, write_ts = 1507481639.48 = {'updatedExisting': False, u'nModified': 0, u'ok': 1, u'upserted': ObjectId('59da6457cb17471ac0bc8f4b'), u'n': 1}
+2017-10-08 17:45:59,157:DEBUG:139922601957120:Updated result for user = ea59084e-11d4-4076-9252-3b9a29ce35e0, key = background/location, write_ts = 1507481644.6 = {'updatedExisting': False, u'nModified': 0, u'ok': 1, u'upserted': ObjectId('59da6457cb17471ac0bc8f4c'), u'n': 1}
+```
+
+After a bunch of more such entries, the call ends
+
+```
+2017-10-08 17:46:02,400:DEBUG:139922601957120:Updated result for user = ea59084e-11d4-4076-9252-3b9a29ce35e0, key = statemachine/transition, write_ts = 1507483297.71 = {'updatedExisting': False, u'nModified': 0, u'ok': 1, u'upserted': ObjectId('59da645acb17471ac0bc903c'), u'n': 1}
+2017-10-08 17:46:02,401:DEBUG:139922601957120:END POST /usercache/put ea59084e-11d4-4076-9252-3b9a29ce35e0 6.060338974
+```
+
+
+#### Confirm that the entries are really in the database ####
+
+The incoming entries are initially put into the usercache and then copied to
+the timeseries database as part of the intake pipeline. In order to check both
+those locations, you can use the `cache_series` data structure either through
+the ipython command line or through ipython notebook.
+
+```
+$ ~/e-mission-server$ ./e-mission-ipy.bash
+Python 2.7.13 |Anaconda custom (64-bit)| (default, Dec 20 2016, 23:09:15)
+Type "copyright", "credits" or "license" for more information.
+
+IPython 5.3.0 -- An enhanced Interactive Python.
+?         -> Introduction and overview of IPython's features.
+%quickref -> Quick reference.
+help      -> Python's own help system.
+object?   -> Details about 'object', use 'object??' for extra details.
+
+In [757]: import emission.storage.timeseries.cache_series as esdc
+
+In [758]: import emission.storage.timeseries.timequery as estt
+
+In [759]: from uuid import UUID
+
+In [760]: start_time = 1507410331.98
+
+In [761]: end_time = 1507483297.71
+
+In [762]: time_query = estt.TimeQuery("metadata.write_ts",
+   .....:                             start_time, end_time)
+
+In [763]: test_uuid = UUID("ea59084e-11d4-4076-9252-3b9a29ce35e0")
+
+In [764]: data_list = esdc.find_entries(test_uuid, ["background/filtered_location"], time_query)
+
+In [765]: len(data_list)
+Out[765]: 80
+
+```
+
+In the script above:
+
+- `start_time` is the `write_ts` of the first entry pushed
+
+    ```
+    2017-10-08 17:45:58,105:DEBUG:139922601957120:Updated result for user = ea59084e-11d4-4076-9252-3b9a29ce35e0, key = stats/client_nav_event, write_ts = 1507410331.98 = {'updatedExisting': False, u'nModified': 0, u'ok': 1, u'upserted': ObjectId('59da6456cb17471ac0bc8ef7'), u'n': 1}
+    ```
+
+- `end_time` is the `write_ts` of the last entry pushed
+
+    ```
+    2017-10-08 17:46:02,400:DEBUG:139922601957120:Updated result for user = ea59084e-11d4-4076-9252-3b9a29ce35e0, key = statemachine/transition, write_ts = 1507483297.71 = {'updatedExisting': False, u'nModified': 0, u'ok': 1, u'upserted': ObjectId('59da645acb17471ac0bc903c'), u'n': 1}
+    ```
+
+- `test_uuid` is the matching uuid for this user, e.g.
+
+```
+2017-10-08 17:45:57,979:DEBUG:139922601957120:user_uuid ea59084e-11d4-4076-9252-3b9a29ce35e0
+```
+
 ### Trips on the phone stay in _draft_ (green background) forever ###
 
 Trips are converted from draft -> processed when the intake pipeline has been run successfully on them.
@@ -78,3 +204,5 @@ Out[5]:
  u'user_email': u'<redacted>',
  u'uuid': UUID('f973520d-a339-44c8-bc02-6e35430a7b63')}
 ```
+
+
