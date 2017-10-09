@@ -124,6 +124,11 @@ In the script above:
 2017-10-08 17:45:57,979:DEBUG:139922601957120:user_uuid ea59084e-11d4-4076-9252-3b9a29ce35e0
 ```
 
+More sophisticated queries that work directly against the timeseries are at 
+https://github.com/e-mission/e-mission-server/blob/master/Timeseries_Sample.ipynb
+
+They will only work once the intake pipeline has run and moved the data into the timeseries datastore.
+
 ### Trips on the phone stay in _draft_ (green background) forever ###
 
 Trips are converted from draft -> processed when the intake pipeline has been run successfully on them.
