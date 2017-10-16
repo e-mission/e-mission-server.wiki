@@ -1,0 +1,63 @@
+The server now supports multiple auth methods.
+The auth method is specified in the `webserver.conf` file - e.g. `"auth": "skip"`
+
+```
+  "server" : {
+    "host" : "localhost",
+    "port" : "8080",
+    "__comment": "1 hour = 60 min = 60 * 60 sec",
+    "timeout" : "3600",
+    "auth": "skip"
+  },
+```
+
+The current supported auth methods and their configurations are described below.
+
+### `skip` ###
+
+This is the default, and is intended to make the development process easier.
+It requires no additional configuration, because it does no verification. It simply assumes that the incoming token is the email address and all email addresses are valid.
+
+### `token_list` ###
+
+This method is designed for short, controlled studies with extensive participant interaction. A list of pre-created _tokens_ (essentially pre-recreated passwords) is stored on the server, and participants are handed tokens in person as they are recruited. The incoming token is checked against the pre-created list - if it exists, it is valid, if not, it is not.
+
+#### Configuration ####
+
+The path to the file with the list of pre-created tokens - e.g.
+
+```
+  "ios_client_key" : "Get from https://console.developers.google.com",
+  "ios_client_key_new" : "Get from https://console.developers.google.com",
+  "token_list": "conf/net/token_list",
+  "moves" : {
+```
+
+where `conf/net/token_list` is (from https://github.com/redacted/XKCD-password-generator)
+
+```
+correct_horse_battery_staple
+collar_highly_asset_ovoid_sultan
+caper_hangup_addle_oboist_scroll
+couple_honcho_abbot_obtain_simple
+```
+
+### `google_auth` ###
+
+This option uses JWTs using the google identity solution. The JWTs are decrypted using google's public keys and decoded using the `oauth2client` library.
+
+- If you are deploying a new UI on the existing e-mission app, you need to ask me to generate google client keys.
+- If you are deploying your own app, register your app in the google developer console and generate your own client keys.
+
+#### Configuration ####
+
+android and iOS keys from https://console.developers.google.com. Note that for android, we use the webserver key.
+If you have just created a set of keys, you can just duplicate them to make the old and new keys
+
+```
+  "client_key_old" : "11111111111-aaaaaaaaaaaaaaaa.apps.googleusercontent.com",
+  "client_key" : "11111111111-aaaaaaaaaaaaaaaa.apps.googleusercontent.com",
+  "__comment": "iOS client key to handle the fact that the google iOS API does not work. The open source API does not take the webclient app, so we have the iOS client ID here.",
+  "ios_client_key" : "11111111111-iiiiiiiiiiiiiiii.apps.googleusercontent.com",
+  "ios_client_key_new" : "11111111111-iiiiiiiiiiiiiiii.apps.googleusercontent.com",
+```
