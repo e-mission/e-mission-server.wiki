@@ -73,12 +73,12 @@ $ pip install --upgrade google-api-python-client
 ```
 
 #### Configuring authentication ####
-This is configured in `conf/net/keys.json`. Add the keys corresponding to the
-ones that you configured in the client. If you are using bottle directly, your
+This is configured in two steps.
+- The auth method is configured in `conf/net/api/webserver.conf`
+- The settings for the auth method are configured in `conf/net/keys.json`. If you are using bottle directly, your
 SSL certificate and private key go in here as well.
 
-- If you are deploying a new UI on the existing e-mission app, you need to ask me to generate google client keys.
-- If you are deploying your own app, register your app in the google developer console and generate your own client keys.
+For more details on configuring an auth method, see https://github.com/e-mission/e-mission-server/wiki/Configuring-authentication
 
 #### Configuring push ####
 We use silent push notifications on iOS as a backup in case the visit
