@@ -33,7 +33,7 @@ The path to the file with the list of pre-created tokens - e.g.
   "moves" : {
 ```
 
-where `conf/net/token_list` is (from https://github.com/redacted/XKCD-password-generator)
+where `conf/net/token_list` is something like (from https://github.com/redacted/XKCD-password-generator)
 
 ```
 correct_horse_battery_staple
