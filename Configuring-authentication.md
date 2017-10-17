@@ -1,5 +1,5 @@
 The server now supports multiple auth methods.
-The auth method is specified in the `webserver.conf` file - e.g. `"auth": "skip"`
+The auth method is specified in the `webserver.conf` file - e.g. `"auth": "skip"`. Further configuration of the auth method is in the 
 
 ```
   "server" : {
@@ -24,7 +24,7 @@ This method is designed for short, controlled studies with extensive participant
 
 #### Configuration ####
 
-The path to the file with the list of pre-created tokens - e.g.
+The path to the file with the list of pre-created tokens - e.g. in `conf/net/keys.json`
 
 ```
   "ios_client_key" : "Get from https://console.developers.google.com",
@@ -52,7 +52,7 @@ This option uses JWTs using the google identity solution. The JWTs are decrypted
 #### Configuration ####
 
 android and iOS keys from https://console.developers.google.com. Note that for android, we use the webserver key.
-If you have just created a set of keys, you can just duplicate them to make the old and new keys
+If you have just created a set of keys, you can just duplicate them to make the old and new keys - e.g. in `conf/net/keys.json`
 
 ```
   "client_key_old" : "11111111111-aaaaaaaaaaaaaaaa.apps.googleusercontent.com",
