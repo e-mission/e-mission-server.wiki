@@ -1,5 +1,5 @@
 The server now supports multiple auth methods.
-The auth method is specified in the `webserver.conf` file - e.g. `"auth": "skip"`. Further configuration of the auth method is in the 
+The auth method is specified in the `webserver.conf` file - e.g. `"auth": "skip"`. Further configuration of the specified auth method is in the `keys.json` file.
 
 ```
   "server" : {
