@@ -52,6 +52,18 @@ Generating a large, valid token list is important to ensure security. For users 
    - Built-in text editors are: Notepad on windows and vi/vim on *ix and OSX
    - You can also download text editors such as vim (https://vim.sourceforge.io/download.php#pc), Sublime Text (http://www.sublimetext.com/3) and Atom (https://atom.io/)
    - Do *NOT* use document editors such as microsoft word - they might add additional formatting that will mess up the token matching.
+1. Save as plain text
+
+The token file should be readable with the following script.
+
+```
+$ python
+In [1]: raw_token_list = open("conf/net/token_list").readlines()
+
+In [2]: token_list = [t.strip() for t in raw_token_list]
+
+In [3]: print token_list
+```
 
 ### `google_auth` ###
 
