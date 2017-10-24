@@ -11,9 +11,9 @@ on a single AWS host. The performance will improve after Nov 1st, when I split t
 functionality among multiple hosts.
 
 The three public API calls are:
-- /result/heatmap/pop.route/<time_type>
-- /result/heatmap/incidents/<time_type>
-- /result/metrics/<time_type>
+- `/result/heatmap/pop.route/<time_type>`
+- `/result/heatmap/incidents/<time_type>`
+- `/result/metrics/<time_type>`
 
 The `<time_type>` is either `timestamp` or `local_date`. The actual query range
 is specified in POST fields.
