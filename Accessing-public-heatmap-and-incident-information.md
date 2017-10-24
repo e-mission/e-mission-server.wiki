@@ -23,7 +23,7 @@ calls. I've chosen python as the language for demonstrating them since most
 data scientists are familiar with it, but any language that can send http post
 requests will work as well.
 
-### Heatmap queries ###
+### Travel point queries ###
 
 #### Retrieving data from 2nd Oct to 3rd Oct across all modes and the entire world ####
 
@@ -166,3 +166,5 @@ Out[10]:
   u'ts': 1497027881},
 ....
 ```
+
+This query can be also modified to return incidents for a particular area. Note that incidents cannot be filtered by mode, so any mode field in the query is ignored.
