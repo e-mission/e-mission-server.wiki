@@ -210,4 +210,61 @@ Out[5]:
  u'uuid': UUID('f973520d-a339-44c8-bc02-6e35430a7b63')}
 ```
 
+### My data disappears when I run the intake pipeline ###
 
+The data in the usercache is copied into the timeseries as part of running the
+intake pipeline. If you saw data in the usercache before running the intake
+pipeline, but didn't see corresponding entries in the timeseries, there is an
+error in the input -> storage conversion formatter.
+
+#### How do I know that this is the case? ####
+
+There will be errors in the intake logs that you can grep (e.g. `$ bzgrep <key> <path/to>/intake_*.log.gz`). For example:
+
+```
+$ bzgrep survey /var/tmp/intake_*.log.gz | vim -
+/var/tmp/intake_1.log.gz:2017-09-29 22:36:44,777:DEBUG:140594779940608:module_name = emission.net.usercache.formatters.android.survey
+/var/tmp/intake_1.log.gz:2017-09-29 22:36:44,806:WARNING:140594779940608:Got error 'AttrDict' instance has no attribute 'ts' while saving entry AttrDict(...) -> None
+/var/tmp/intake_1.log.gz:2017-09-29 22:36:44,807:DEBUG:140594779940608:Inserting entry {u'data': {...}, u'_id': ObjectId('59c03b5422e316f169fcbc68'), u'user_id': UUID('...'), u'metadata': {...}} into error timeseries
+```
+
+#### Have I lost my data? ####
+
+No, as the logs say, the entries are saved in the error database.
+
+```
+In [11]: edb.get_timeseries_error_db().find().count()
+Out[11]: 23
+
+In [12]: edb.get_timeseries_error_db().find().distinct("metadata.key")
+Out[12]: [u'manual/survey']
+```
+
+#### How do I recover? ####
+
+First, you have to fix the formatter. The formatters are in
+`emission/net/usercache/formatters`, and are platform and key specific. In the
+example above, the formatter being run was module
+`emission.net.usercache.formatters.android.survey` =
+`emission/net/usercache/formatters/android/survey.py`
+
+Next, you can run the `bin/debug/fix_usercache_processing.py` script, which
+will copy entries from the error database back to the usercache, and then try
+to move them to the timeseries again. Repeat until there are no more errors.
+The `fix_usercache_processing` script currently does not log to a file, so you
+may want to redirect the output to see whether there are any errors or not.
+
+```
+$ bin/debug/fix_usercache_processing.py 2>&1 | tee /var/tmp/fix_formatter.log
+```
+
+Finally, if the entries affect the analysis outputs, you can reset the pipeline state
+and re-run it.
+- you can reset the pipeline state to the time before the errors occurred by
+  using the `bin/reset_pipeline.py` script - e.g.
+    ```
+    $ bin/debug/reset_pipeline.py -a -d 2017-07-01 2>&1 | tee /var/log/pipeline_reset.log
+    ```
+
+- After resetting the pipeline, you need to re-run the intake pipeline using
+  the standard process.
