@@ -1,5 +1,3 @@
-### Adding a new data type ###
-
 More advanced users may want to collect new types of data. The app currently stores data in a local sqlite database and pushes it to the server:
 - at the end of every trip (on iOS)
 - every hour (on both android and iOS)
