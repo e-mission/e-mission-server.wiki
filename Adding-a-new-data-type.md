@@ -6,23 +6,24 @@ This document outlines the steps to save a new datastructure to the phone buffer
 
 #### Planning ####
 
-1. You need to decide the data format.
-
-On the phone, the data format can be:
-    - a native class, which allows data validation and easier access of the elements. For example, SimpleLocation, with android (https://github.com/e-mission/e-mission-data-collection/blob/master/src/android/wrapper/SimpleLocation.java) and iOS (https://github.com/e-mission/e-mission-data-collection/blob/master/src/ios/Wrapper/SimpleLocation.m) versions, OR
-    - pure JSON, which requires no new classes, but is harder to use because
-      the fields have to be accessed as strings
-On the server, the data is in JSON (e.g.
-https://github.com/e-mission/e-mission-server/blob/master/emission/core/wrapper/location.py).  In addition to creating such an object, you need to
-    - include a reference to it in `entry.py`
-    - in `builtin_timeseries.py`
-    - add formatters that can expand fields if necessary (e.g. https://github.com/e-mission/e-mission-server/blob/master/emission/net/usercache/formatters/android/location.py)
-An example of a single PR that includes all the changes required to add an
-object on the server is https://github.com/e-mission/e-mission-server/pull/517
-
 1. You need to decide what kind of data it is. Is it sensor data (e.g.
 location), or a message (e.g. state machine transitions) or as local-only
 storage (e.g. notification configuration)?
+
+1. You need to decide the data format.
+
+On the phone, the data format can be:
+- a native class, which allows data validation and easier access of the elements. For example, SimpleLocation, with android (https://github.com/e-mission/e-mission-data-collection/blob/master/src/android/wrapper/SimpleLocation.java) and iOS (https://github.com/e-mission/e-mission-data-collection/blob/master/src/ios/Wrapper/SimpleLocation.m) versions, OR
+- pure JSON, which requires no new classes, but is harder to use because the fields have to be accessed as strings
+
+On the server, the data is in JSON (e.g.
+https://github.com/e-mission/e-mission-server/blob/master/emission/core/wrapper/location.py).  In addition to creating such an object, you need to
+- include a reference to it in `entry.py`
+- in `builtin_timeseries.py`
+- add formatters that can expand fields if necessary (e.g. https://github.com/e-mission/e-mission-server/blob/master/emission/net/usercache/formatters/android/location.py)
+
+An example of a single PR that includes all the changes required to add an
+object on the server is https://github.com/e-mission/e-mission-server/pull/517
 
 #### Client changes ####
 
@@ -30,20 +31,18 @@ storage (e.g. notification configuration)?
     - If you are storing the object as a native class, use `putSensorData`, `putMessage`, or `putLocalStorage` depending on your object type (android: https://github.com/e-mission/e-mission-data-collection/blob/master/src/android/location/LocationChangeIntentService.java#L89 or ios: )
 
     android:
-        ```
+
                 SimpleLocation simpleLoc = new SimpleLocation(loc);
                 uc.putSensorData(R.string.key_usercache_location, simpleLoc);
-        ```
 
     iOS:
 
-        ```
                 Transition* transitionWrapper = [Transition new];
                 transitionWrapper.currState = [TripDiaryStateMachine getStateName:self.currState];
                 transitionWrapper.transition = transition;
                 transitionWrapper.ts = [BuiltinUserCache getCurrentTimeSecs];
             [[BuiltinUserCache database] putMessage:@"key.usercache.transition" value:transitionWrapper];
-        ```
+
     - If you are storing the object as raw JSON, use similar methods, but pass in a JSONObject on android and an NSDictionary on iOS.
 
         ```
@@ -64,24 +63,21 @@ particular time range - e.g. `getFirstMessages`, `getLastMessages` and
       also the only type that supports remove.
 
 Examples:
-        android
+android
 
-        ```
         SimpleLocation[] last10Points = uc.getLastSensorData(R.string.key_usercache_filtered_location, pointsToQuery , SimpleLocation.class);
-        ```
 
-        iOS
-        ```
+iOS
+
         NSArray* last10Points = [[BuiltinUserCache database]
                                               getLastSensorData:@"key.usercache.location" nEntries:10
                                               wrapperClass:[SimpleLocation class]];
-        ```
 
-        iOS, local storage
 
-        ```
+iOS, local storage
+
          NSDictionary* notifyConfigWrapper = [[BuiltinUserCache database] getLocalStorage:eventName
-        ```
+
 
 #### Push the data to the server ####
 
