@@ -79,6 +79,13 @@ iOS, local storage
          NSDictionary* notifyConfigWrapper = [[BuiltinUserCache database] getLocalStorage:eventName
 
 
+To check whether the data was saved correctly to the phone database, you can
+email the database to yourself (Profile -> Show Data -> Email). The database
+will be sent as an attachment. It is an sqlite3 database and can be opened using 
+
+    $ sqlite3 <db_file_name>
+
+
 #### Push the data to the server ####
 
 To test this, you need to be running a server (https://github.com/e-mission/e-mission-server/README.md). The easiest option is to run the server on your laptop. Ensure that your phone is connected to your server - if needed, by configuring `www/json/connectionConfig.json` accordingly (https://github.com/e-mission/e-mission-phone#end-to-end-testing)
