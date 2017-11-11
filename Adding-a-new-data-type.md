@@ -43,6 +43,12 @@ object on the server is https://github.com/e-mission/e-mission-server/pull/517
                 transitionWrapper.ts = [BuiltinUserCache getCurrentTimeSecs];
             [[BuiltinUserCache database] putMessage:@"key.usercache.transition" value:transitionWrapper];
 
+      The key in both these cases is mapped to the relevant string in the code (e.g. `R.string.key_usercache_location` is mapped to `background/location`). This mapping is in a resource XML for android and a plist for iOS. You need to add your own resource files to your plugin, similar to the ones in https://github.com/e-mission/cordova-usercache/tree/master/res, and then add entries to plugin.xml that copy them to the resource locations, similar to (https://github.com/e-mission/cordova-usercache/blob/master/plugin.xml)
+
+          <resource-file src="res/android/usercachekeys.xml" target="res/values/usercachekeys.xml"/>
+          ...
+          <resource-file src="res/ios/usercachekeys.plist"/>
+
     - If you are storing the object as raw JSON, use similar methods, but pass in a JSONObject on android and an NSDictionary on iOS.
 
         ```
