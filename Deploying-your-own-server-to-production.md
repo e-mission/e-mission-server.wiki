@@ -51,6 +51,12 @@ really use SSL. It's really easy to use SSL, with services like
 https://letsencrypt.org/2014/11/18/announcing-lets-encrypt.html. Just do it
 now.
 
+The SSL certificate and private key should be specified in `conf/net/keys.json`. 
+```
+$ cp conf/net/keys.json.sample conf/net/keys.json
+$ vim conf/net/keys.json
+```
+
 We use cherrypy to provide SSL support. The default version of cherrypy in the
 anaconda distribution had some issues, so I've checked in a working version of
 the wsgiserver file. For scalability, you can also choose to run <a href=#running-behind-a-reverse-proxyload-balancer>behind a reverse proxy, or <a href="#running-the-database-on-a-different-server">run your database on a different server</a>.
@@ -75,8 +81,7 @@ $ pip install --upgrade google-api-python-client
 #### Configuring authentication ####
 This is configured in two steps.
 - The auth method is configured in `conf/net/api/webserver.conf`
-- The settings for the auth method are configured in `conf/net/keys.json`. If you are using bottle directly, your
-SSL certificate and private key go in here as well.
+- The settings for the auth method are configured in `conf/net/auth/<auth_method>.json`. 
 
 For more details on configuring an auth method, see https://github.com/e-mission/e-mission-server/wiki/Configuring-authentication
 
@@ -119,6 +124,9 @@ and then change the config to point to `/mnt/logs`, e.g.
 ```
 "filename": "/mnt/logs/emission/intake-errors.log.gz"
 ```
+
+#### Configuring the phone app ####
+The connection settings on the phone are at `www/json/connectionConfig.json`. The sample file (`connectionConfig.production.json.sample`) should be filled in with the URL of the production server and the auth method from #configuring-authentication 
 
 ### Starting processes ###
 The server needs three ongoing processes. The instructions here are for *nix systems. I've filled in what I've found for Windows equivalents, but they are untested. Any Windows installers, please correct them as required.
