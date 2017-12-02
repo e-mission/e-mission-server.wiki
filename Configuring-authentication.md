@@ -1,5 +1,5 @@
 The server now supports multiple auth methods.
-The auth method is specified in the `webserver.conf` file - e.g. `"auth": "skip"`. Further configuration of the specified auth method is in the `keys.json` file.
+The auth method is specified in the `webserver.conf` file - e.g. `"auth": "skip"`. Further configuration of the specified auth method is in the `conf/net/auth/<auth_method>.json` file.
 
 ```
   "server" : {
@@ -24,13 +24,12 @@ This method is designed for short, controlled studies with extensive participant
 
 #### Configuration ####
 
-The path to the file with the list of pre-created tokens - e.g. in `conf/net/keys.json`
+The only parameter is the path to the file with the list of pre-created tokens - e.g. in `conf/net/auth/token_list.json` 
 
 ```
-  "ios_client_key" : "Get from https://console.developers.google.com",
-  "ios_client_key_new" : "Get from https://console.developers.google.com",
+{
   "token_list": "conf/net/token_list",
-  "moves" : {
+}
 ```
 
 where `conf/net/token_list` is something like (from https://github.com/redacted/XKCD-password-generator)
@@ -67,7 +66,7 @@ In [3]: print token_list
 
 ### `google_auth` ###
 
-This option uses JWTs using the google identity solution. The JWTs are decrypted using google's public keys and decoded using the `oauth2client` library.
+This option uses JWTs using the google identity solution. The JWTs are decrypted using google's public keys and decoded using the `google-auth` library.
 
 - If you are deploying a new UI on the existing e-mission app, you need to ask me to generate google client keys.
 - If you are deploying your own app, register your app in the google developer console and generate your own client keys.
@@ -75,7 +74,7 @@ This option uses JWTs using the google identity solution. The JWTs are decrypted
 #### Configuration ####
 
 android and iOS keys from https://console.developers.google.com. Note that for android, we use the webserver key.
-If you have just created a set of keys, you can just duplicate them to make the old and new keys - e.g. in `conf/net/keys.json`
+If you have just created a set of keys, you can just duplicate them to make the old and new keys - e.g. in `conf/net/auth/google_auth.json`
 
 ```
   "client_key_old" : "11111111111-aaaaaaaaaaaaaaaa.apps.googleusercontent.com",
