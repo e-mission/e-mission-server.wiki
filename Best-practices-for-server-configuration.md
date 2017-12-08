@@ -12,4 +12,6 @@ If you want a server that scales to many hundreds of users, you need to set up a
 The `m5*` servers can be provisioned as a batch using the anaconda AMI
 (https://docs.anaconda.com/anaconda/user-guide/tasks/integration/amazon-aws)
 
-The mongodb server is trickier because there is no official AMI. There are a few items in the marketplace that offer a clickable installation of mongodb, but we want to have an encrypted filesystem, so it is unclear that they will work. And they are not the most recent one anyway. So we move on to the manual installation process anyway.
+The mongodb server is trickier because there is no official AMI. There are a few items in the marketplace that offer a clickable installation of mongodb, but we want to have an encrypted filesystem, so it is unclear that they will work. And they are not the most recent one anyway. So we move on to the manual installation process. Note the 
+best practices for storage (PIOPS EBS volumes, separate for data, journal and log)
+https://docs.mongodb.com/ecosystem/platforms/amazon-ec2/#deploy-mongodb-ec2
