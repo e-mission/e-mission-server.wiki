@@ -34,3 +34,21 @@ Welcome to the MongoDB shell.
 }
 ```
 
+Make sure to use the production best practices for the amazon linux + wired tiger combination. Note that if your are trying to migrate data from an older install, it won't work if the old engine was different.
+
+## Networking ##
+
+Set the firewall on the database server so that incoming connections to the mongodb port (27017) are only from the three servers (`aws-op-webapp`, `aws-op-analysis` and optionally, `aws-op-public`). 
+
+TODO: Update with VPC/subnet information
+
+## Setup auth ##
+
+Even if the network only allows connections from certain hosts, we still need to setup authentication for two reasons:
+- as a second level layer of defense
+- to support different read-write behavior for different connections if running an exploratory ipython notebook server
+
+TODO: Is this really the architecture we should have? Or should the ipython notebook communicate with the webapp through API calls that retrieve the information?
+
+So we need to setup a user with rw permissions (for analysis and webapp) and optionally, a user with read-only permissions (for the public access).
+https://docs.mongodb.com/manual/tutorial/enable-authentication/#create-additional-users-as-needed-for-your-deployment
