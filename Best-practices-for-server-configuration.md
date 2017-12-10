@@ -52,3 +52,11 @@ TODO: Is this really the architecture we should have? Or should the ipython note
 
 So we need to setup a user with rw permissions (for analysis and webapp) and optionally, a user with read-only permissions (for the public access).
 https://docs.mongodb.com/manual/tutorial/enable-authentication/#create-additional-users-as-needed-for-your-deployment
+
+Make sure to setup the users exactly as described in https://docs.mongodb.com/manual/tutorial/enable-authentication/#create-additional-users-as-needed-for-your-deployment, including setting the `security.authentication` option in `/etc/mongod.conf`, otherwise all users will have all permissions.
+
+```
+#security:
+security:
+  authorization: "enabled"
+```
