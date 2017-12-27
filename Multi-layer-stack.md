@@ -65,35 +65,31 @@ Note that you do not need to install any emission software on the database serve
 1. Since the database server does not support any incoming connections from the general internet, to set it up, we need to ssh into it from one of the other servers. This involves:
    1. copying the standard AWS private key to the webserver
       ```
-      $ scp -i ~/.ssh/private_key.pem ~/.ssh/private_key.pem ubuntu@webapp:~/.ssh/
+      [laptop] $ scp -i ~/.ssh/private_key.pem ~/.ssh/private_key.pem ubuntu@webapp:~/.ssh/
       ```
    1. ssh to the webapp
       ```
-      $ scp -i ~/.ssh/private_key.pem ubuntu@webapp
+      [laptop] $ ssh -i ~/.ssh/private_key.pem ubuntu@webapp
       ```
    1. generate a new keypair
       ```
-      $ ssh-keygen -b 2048
+      [webapp] $ ssh-keygen -b 2048
       ```
    1. copy the new public key to the database. `<database-private-ip>` is typically `192.168.1.100` since it is the first and only host on the private subnet.
       ```
-      $ scp -i ~/.ssh/private_key.pem /home/ubuntu/.ssh/id_rsa.pub ec2-user@<database-private-ip>:~/.ssh
+      [webapp] $ scp -i ~/.ssh/private_key.pem /home/ubuntu/.ssh/id_rsa.pub ec2-user@<database-private-ip>:~/.ssh
       ```
    1. login to the database and add the public key to the `authorized_keys`
       ```
-      $ ssh -i ~/.ssh/private_key.pem ec2-user@<database-private-ip>
-      [ec2-user ~] $ cat ~/.ssh/id_rsa.pub >> ~/.ssh/authorized_keys
+      [webapp] $ ssh -i ~/.ssh/private_key.pem ec2-user@<database-private-ip>
+      [database] $ cat ~/.ssh/id_rsa.pub >> ~/.ssh/authorized_keys
       ```
-   1. logout from the database and verify that the new key works
+   1. logout from the database and verify that the new key works. Then remove the private key from the webserver.
       ```
-      [ec2-user ~] $ exit
-      $ ssh ec2-user@<database-private-ip>
-      [ec2-user ~] $
-      ```   
-   1. remove the private key from the webserver
-      ```
-      [ec2-user ~] $ exit
-      $ rm ~/.ssh/private_key.pem
+      [database] $ exit
+      [webapp] $ ssh ec2-user@<database-private-ip>
+      [database] $ exit
+      [webapp] $ rm ~/.ssh/private_key.pem
       ```   
 
 ### webserver ###
