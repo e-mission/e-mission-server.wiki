@@ -27,6 +27,29 @@ The VPC with all servers and networking setup can be created on AWS using CloudF
 
 It will create resources whose names start with the prefix that you specify when you deploy the CloudFormation stack - e.g. if you use the prefix `cci`, your servers will be `cci-webapp`, `cci-analysis`, `cci-notebooks`...
 
+#### Things to watch for ####
+Since CloudFormation has very limited support for ipv6 as of the end of 2017, the default provisioning primarily supports ipv4.
+https://github.com/e-mission/e-mission-server/issues/530#issuecomment-354061649
+
+**Optional**: So if you want to optionally future-proof your setup and enable ipv6, you need to do so manually. Fortunately, the related steps are pretty straightforward. The provisioned routing tables and security groups do support ipv6 already - you just need to associate the addresses with the instances.
+
+1. Enable it in the VPC
+    1. Log in to the VPC service (Services dropdown -> VPC)
+    1. Select your VPC -> Actions -> Edit CIDRs
+    1. Add IPv6 CIDR (AWS will auto assign this)
+1. Enable it in the subnets. For both public and private subnets
+    1. Select the subnet
+    1. Subnet Actions -> Edit IPv6 CIDRs
+    1. Add IPv6 CIDR
+1. Enable it in the instances.
+    1. Log in to the EC2 instance (Services dropdown -> EC2)
+    1. For each instance
+        1. Select the instance.
+        1. Actions -> Networking -> Manage IP addresses
+        1. Under "IPv6 Addresses", "Assign new IP"
+        1. Leave address as "Auto-assign" and update ("Yes, Update)
+        1. Instance now has an IP. "Cancel" to move to a different instance
+
 ## Setup ##
 The provisioning script sets up the hardware resources but does not configure the servers. While it is possible to add scripts that would also setup the servers, you may want to use `cryptfs` (https://github.com/e-mission/e-mission-server/wiki/Deploying-your-own-server-to-production#cryptfs-suggested) and putting the cryptfs password as a parameter would defeat the purpose of using cryptfs - we might as well use EBS encryption instead. I might revisit this later.
 
@@ -36,7 +59,42 @@ These are the steps to set up the software on each of the servers:
 Use the mongodb EC2 instructions for setting up the database server.
 https://docs.mongodb.com/ecosystem/platforms/amazon-ec2/#deploy-mongodb-ec2
 The provisioning step should have already setup `data`, `journal` and `log` EB2 volumes for you to mount.
-Note that you do not need to install any emission software on the database server.
+Note that you do not need to install any emission software on the database server. We could theoretically switch this to a managed database service later if we could address the privacy concerns.
+
+#### Things to watch for ####
+1. Since the database server does not support any incoming connections from the general internet, to set it up, we need to ssh into it from one of the other servers. This involves:
+   1. copying the standard AWS private key to the webserver
+      ```
+      $ scp -i ~/.ssh/private_key.pem ~/.ssh/private_key.pem ubuntu@webapp:~/.ssh/
+      ```
+   1. ssh to the webapp
+      ```
+      $ scp -i ~/.ssh/private_key.pem ubuntu@webapp
+      ```
+   1. generate a new keypair
+      ```
+      $ ssh-keygen -b 2048
+      ```
+   1. copy the new public key to the database. `<database-private-ip>` is typically `192.168.1.100` since it is the first and only host on the private subnet.
+      ```
+      $ scp -i ~/.ssh/private_key.pem /home/ubuntu/.ssh/id_rsa.pub ec2-user@<database-private-ip>:~/.ssh
+      ```
+   1. login to the database and add the public key to the `authorized_keys`
+      ```
+      $ ssh -i ~/.ssh/private_key.pem ec2-user@<database-private-ip>
+      [ec2-user ~] $ cat ~/.ssh/id_rsa.pub >> ~/.ssh/authorized_keys
+      ```
+   1. logout from the database and verify that the new key works
+      ```
+      [ec2-user ~] $ exit
+      $ ssh ec2-user@<database-private-ip>
+      [ec2-user ~] $
+      ```   
+   1. remove the private key from the webserver
+      ```
+      [ec2-user ~] $ exit
+      $ rm ~/.ssh/private_key.pem
+      ```   
 
 ### webserver ###
 - Clone the `e-mission-server` repo (https://github.com/e-mission/e-mission-server).
@@ -110,7 +168,7 @@ Even if the network only allows connections from certain hosts, we still need to
 - to support different read-write behavior for different connections if running an exploratory ipython notebook server
 
 Steps to do this are:
-1. decide admin, read-write and read-only usernames and passwords
+1. decide admin, read-write and read-only usernames and passwords. You can use https://xkpasswd.net or http://correcthorsebatterystaple.net/ to generate xkcd-compliant passwords, or something like https://www.random.org/passwords/ for more token-like passwords.
 1. edit the settings at the top of the `setup/db_auth.py`. Run the script and create users.
 https://github.com/e-mission/e-mission-server/issues/530#issuecomment-351578786
 1. Turn on auth on the db server
