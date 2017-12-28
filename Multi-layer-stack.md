@@ -28,6 +28,7 @@ The VPC with all servers and networking setup can be created on AWS using CloudF
 It will create resources whose names start with the prefix that you specify when you deploy the CloudFormation stack - e.g. if you use the prefix `cci`, your servers will be `cci-webapp`, `cci-analysis`, `cci-notebooks`...
 
 #### Things to watch for ####
+
 Since CloudFormation has very limited support for ipv6 as of the end of 2017, the default provisioning primarily supports ipv4.
 https://github.com/e-mission/e-mission-server/issues/530#issuecomment-354061649
 
@@ -91,6 +92,18 @@ Note that you do not need to install any emission software on the database serve
       [database] $ exit
       [webapp] $ rm ~/.ssh/private_key.pem
       ```   
+
+
+The recommended filesystem for the database (from the mongodb instructions) is xfs. The default aws ami that we use for the database server doesn't support xfs. Enable it using.
+
+```
+[database] $ sudo yum install xfsprogs
+...
+Installed:
+  xfsprogs.x86_64 0:4.5.0-9.21.amzn1
+
+Complete!
+```
 
 ### webserver ###
 - Clone the `e-mission-server` repo (https://github.com/e-mission/e-mission-server).
