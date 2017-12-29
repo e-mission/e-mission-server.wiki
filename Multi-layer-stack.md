@@ -91,19 +91,27 @@ Note that you do not need to install any emission software on the database serve
       [webapp] $ ssh ec2-user@<database-private-ip>
       [database] $ exit
       [webapp] $ rm ~/.ssh/private_key.pem
-      ```   
+      ```
+1. The recommended filesystem for the database (from the mongodb instructions) is xfs. The default aws ami that we use for the database server doesn't support xfs. Enable it using.
+    ```
+    [database] $ sudo yum install xfsprogs
+    ...
+    Installed:
+      xfsprogs.x86_64 0:4.5.0-9.21.amzn1
 
-
-The recommended filesystem for the database (from the mongodb instructions) is xfs. The default aws ami that we use for the database server doesn't support xfs. Enable it using.
-
-```
-[database] $ sudo yum install xfsprogs
-...
-Installed:
-  xfsprogs.x86_64 0:4.5.0-9.21.amzn1
-
-Complete!
-```
+    Complete!
+    ```
+1. If you want to use ipv6 to talk to the database server (at least internally), you need to enable ipv6, and listen to an ipv6 address - e.g. in `/etc/mongod.conf`, in addition to setting `dbpath` and `logpath` (https://docs.mongodb.com/ecosystem/platforms/amazon-ec2/#deploy-mongodb-ec2), set
+   ```
+   net:
+      ipv6: true
+      port: 27017
+      bindIp: 127.0.0.1,<private ipv4 IP>,<private ipv6 IP)
+      # Example: Note *no* spaces between elements in the list
+      # if space is preset, will get errors like 
+      # getaddrinfo(" 192.168.1.100") failed: Name or service not known
+      # bindIp: 127.0.0.1,192.168.1.100,2600:1f1f:4545:7f7f1:2424:9191:5656:101e
+   ```
 
 ### webserver ###
 - Clone the `e-mission-server` repo (https://github.com/e-mission/e-mission-server).
