@@ -42,6 +42,19 @@ All server configuration files are in `conf`. You need to copy the sample files 
 $ cp conf/net/ext_service/habitica.json.sample conf/net/ext_service/habitica.json
 ```
 
+Full list of sample files can be determined dynamically.
+
+```
+$ find conf -name \*.sample
+conf/analysis/debug.conf.json.sample
+conf/storage/db.conf.sample
+conf/net/keys.json.sample
+conf/net/api/webserver.conf.sample
+...
+conf/log/webserver.conf.sample
+conf/log/intake.conf.sample
+```
+
 #### Configuring the webserver ####
 
 By default, the server runs over `http`. But for production systems, you should really use SSL. It's easy to use SSL, with services like https://letsencrypt.org/2014/11/18/announcing-lets-encrypt.html. Just do it now.
