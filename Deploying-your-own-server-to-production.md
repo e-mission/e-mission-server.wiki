@@ -44,39 +44,15 @@ $ cp conf/net/ext_service/habitica.json.sample conf/net/ext_service/habitica.jso
 
 #### Configuring the webserver ####
 
-The only config file which is not a `.sample` file is
-`conf/net/api/webserver.conf` and is the only one that is strictly required. By
-default, the server runs over `http`. But for production systems, you should
-really use SSL. It's really easy to use SSL, with services like
-https://letsencrypt.org/2014/11/18/announcing-lets-encrypt.html. Just do it
-now.
+By default, the server runs over `http`. But for production systems, you should really use SSL. It's easy to use SSL, with services like https://letsencrypt.org/2014/11/18/announcing-lets-encrypt.html. Just do it now.
 
-The SSL certificate and private key should be specified in `conf/net/keys.json`. 
+We use cheroot to provide SSL support. The SSL certificate and private key should be specified in `conf/net/keys.json`. 
 ```
 $ cp conf/net/keys.json.sample conf/net/keys.json
 $ vim conf/net/keys.json
 ```
 
-We use cherrypy to provide SSL support. The default version of cherrypy in the
-anaconda distribution had some issues, so I've checked in a working version of
-the wsgiserver file. For scalability, you can also choose to run <a href=#running-behind-a-reverse-proxyload-balancer>behind a reverse proxy, or <a href="#running-the-database-on-a-different-server">run your database on a different server</a>.
-
-```
-$ cp api/wsgiserver2.py <dist-packages>/cherrypy/wsgiserver/wsgiserver2.py
-```
-
-Also, now that we decode the JWTs locally, we need to use the oauth2client, which requires the PyOpenSSL library. This can be installed on ubuntu using the python-openssl package, but then it is not accessible using the anaconda distribution. In order to enable it for the conda distribution as well, use
-
-```
-$ conda install pyopenssl
-```
-
-Also, installing via requirements.txt does not appear to install all of the requirements for the google-api-client. If you get mysterious "Invalid token" errors for tokens that are correctly validated by the backup URL method, try to uninstall and reinstall with the `--upgrade` option.
-
-```
-$ pip uninstall google-api-python-client
-$ pip install --upgrade google-api-python-client
-```
+For scalability, you can also choose to run <a href=#running-behind-a-reverse-proxyload-balancer>behind a reverse proxy, or <a href="#running-the-database-on-a-different-server">run your database on a different server</a>.
 
 #### Configuring authentication ####
 This is configured in two steps.
