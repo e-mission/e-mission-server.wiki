@@ -114,8 +114,24 @@ Note that you do not need to install any emission software on the database serve
    ```
 
 ### webserver ###
-- Clone the `e-mission-server` repo (https://github.com/e-mission/e-mission-server).
-- Configure the port, auth, and other integrations
+- Setup the `/code` and `/log` volumes in `/etc/fstab`
+```
+/dev/nvme1n1            /code    ext4   defaults,auto,noatime,exec 0 0
+/dev/nvme2n1            /log     ext4   defaults,auto,noatime,noexec 0 0
+```
+- Mount them
+```
+$ sudo mkfs.ext4 /dev/nvme1n1
+$ sudo mkfs.ext4 /dev/nvme2n1
+$ sudo mkdir -p /code
+$ sudo mkdir -p /log
+$ sudo mount /code
+$ sudo mount /log
+$ sudo chown -R ubuntu:ubuntu /code
+$ sudo chown -R ubuntu:ubuntu /log
+```
+- Clone the `e-mission-server` repo (https://github.com/e-mission/e-mission-server) to `/code` and set it up using miniconda (https://github.com/e-mission/e-mission-server#python-distribution)
+- Configure the port, auth, and other integrations (https://github.com/e-mission/e-mission-server/wiki/Deploying-your-own-server-to-production#configure-the-server)
 - Get the javascript packages
 - Set the database (`db.conf.json`) to the IP address of the database server
 - Start the webserver, preferably with a watchdog (https://github.com/e-mission/e-mission-server/wiki/Deploying-your-own-server-to-production#the-webserver)
@@ -126,7 +142,11 @@ Things to watch for:
 3. Supervisord only runs on python 2.7. You need to set up a parallel py27 environment to run it.
 https://github.com/e-mission/e-mission-server/issues/530#issuecomment-351776014
 4. Although the EBS volumes are added to the instance as `/dev/sdf` and `/dev/sdg`, they are visible on the host as `/dev/nvme*n1` (http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/nvme-ebs-volumes.html)
-
+5. If you consistently get a message `sudo: unable to resolve host ip-192-168-0-80` while running the sudo commands, you can add a mapping to `/etc/hosts`
+```
+192.168.0.80 ip-192-168-0-80
+```
+6. Don't forget to change the log configurations (`conf/log`) to store the logs in `/log` instead of `/var/tmp`
 
 ### analysis server ###
 - Clone the `e-mission-server` repo (https://github.com/e-mission/e-mission-server).
