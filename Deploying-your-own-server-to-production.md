@@ -137,6 +137,28 @@ The server needs three ongoing processes. The instructions here are for *nix sys
     ```
   where `/mnt/e-mission/` and `/mnt/logs` are separate encrypted filesystems.
 
+  1. Note that supervisord only runs on python 2.7, although e-mission is now on python 3.6. You need to set up a parallel py27 environment to run it. https://github.com/e-mission/e-mission-server/issues/530#issuecomment-351776014
+
+    ```
+    $ conda create -n py27 python=2.7
+    $ source activate py27
+    ```
+  
+  2. Setup supervisord and configure it based on the instructions (http://supervisord.org/installing.html) - e.g.
+
+  ```
+  $ pip install supervisord
+  $ echo_supervisord_conf > ~/supervisord.conf
+  ```
+
+  3. Since supervisord will run from the `py27` environment, but we want e-mission to run from the `emission` environment, use an absolute path in the batch file `/code/e-mission-server/e-mission-py.bash` by replacing `python -> /home/ubuntu/miniconda3/envs/emission/bin/python`.
+
+  3. Run supervisord (http://supervisord.org/running.html) - e.g.
+
+  ```
+  $ supervisord -c ~/supervisord.conf
+  ```
+  
 ##### Windows #####
 The suggestion to replace supervisord is to use honcho or a windows service. Note that there might be tricky things to do with a batch file and polling to actually get watchdog functionality. Alternatively, you can use cygwin and apparently then supervisord just works.
 https://stackoverflow.com/questions/7629813/is-there-windows-analog-to-supervisord
