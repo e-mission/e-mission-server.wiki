@@ -101,12 +101,14 @@ Note that you do not need to install any emission software on the database serve
 
     Complete!
     ```
+1. If you are going to encrypt the filesystems, you need to do so before mounting them (https://github.com/e-mission/e-mission-server/wiki/Deploying-your-own-server-to-production#cryptfs-suggested)
 1. If you want to use ipv6 to talk to the database server (at least internally), you need to enable ipv6, and listen to an ipv6 address - e.g. in `/etc/mongod.conf`, in addition to setting `dbpath` and `logpath` (https://docs.mongodb.com/ecosystem/platforms/amazon-ec2/#deploy-mongodb-ec2), set
+
    ```
    net:
       ipv6: true
       port: 27017
-      bindIp: 127.0.0.1,<private ipv4 IP>,<private ipv6 IP)
+      bindIp: 127.0.0.1,<private ipv4 IP>,<private ipv6 IP>
       # Example: Note *no* spaces between elements in the list
       # if space is preset, will get errors like 
       # getaddrinfo(" 192.168.1.100") failed: Name or service not known
@@ -138,14 +140,13 @@ $ sudo chown -R ubuntu:ubuntu /log
 
 Things to watch for:
 1. You have to install bower (https://stackoverflow.com/questions/21491996/installing-bower-on-ubuntu)
-2. You may have to manually enable outbound requests to 9418 to support retrieving bower packages over `git://`. You can also use rewrites instead (https://stackoverflow.com/questions/1722807/how-to-convert-git-urls-to-http-urls)
-3. Supervisord only runs on python 2.7. You need to set up a parallel py27 environment to run it.
-https://github.com/e-mission/e-mission-server/issues/530#issuecomment-351776014
+2. The webapp has outbound requests to 9418 enabled by default to support retrieving bower packages over `git://`. You can also use rewrites instead (https://stackoverflow.com/questions/1722807/how-to-convert-git-urls-to-http-urls) and disable that rule for greater control.
+1. If you are running over SSL (please do!), change the inbound rules on the webapp security group from HTTP -> HTTPS.
 4. Although the EBS volumes are added to the instance as `/dev/sdf` and `/dev/sdg`, they are visible on the host as `/dev/nvme*n1` (http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/nvme-ebs-volumes.html)
 5. If you consistently get a message `sudo: unable to resolve host ip-192-168-0-80` while running the sudo commands, you can add a mapping to `/etc/hosts`
-```
-192.168.0.80 ip-192-168-0-80
-```
+   ```
+   192.168.0.80 ip-192-168-0-80
+   ```
 6. Don't forget to change the log configurations (`conf/log`) to store the logs in `/log` instead of `/var/tmp`
 
 ### analysis server ###
