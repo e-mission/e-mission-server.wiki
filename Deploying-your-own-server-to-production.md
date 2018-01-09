@@ -18,22 +18,6 @@ While following the instructions to start the server, make sure to point to the 
   end up with errors related to expired tokens
 - If running on a cloud provider, note that the cloud provider admins by looking at the disk image directly. you can choose to <a href="#cryptfs-suggested">install an encrypted
   filesystem to store the data</a>
-- At this point, the server has three filesystems
-  - `usfs`: unencrypted system fs (e.g. `/usr/bin`)
-  - `uhfs`: unencrypted home fs (e.g. `/home/ubuntu`)
-  - `edfs`: encrypted data file system, if you chose to encrypt data (e.g. `/mnt/e-mission-primary-db`)
-- mongodb can be installed on `usfs`. This is the default if installing from a package manager
-- anaconda can be installed on `uhfs`. This makes it easy to install from a
-  tarball without worrying about `sudo`.
-  - install dependencies using `pip` after installing anaconda, so that the
-    modules are installed into the anaconda distribution
-- change `mongodb.conf` to point to data and log directory on `epfs` - e.g.
-    ```
-    dbpath=/mnt/e-mission-primary-db/mongodb
-    logpath=/mnt/e-mission-primary-db/mongodb/logs/mongod.log
-    ```
-    - restart `mongod`
-- check out the source code on `epfs` since the configuration contains access keys
 
 ### Configure the server ###
 All server configuration files are in `conf`. You need to copy the sample files - e.g.
@@ -234,6 +218,24 @@ For example, if you wanted to store your data on an EBS drive on amazon, you wou
     sudo mkdir -p /mnt/e-mission-primary-db
     sudo mount /dev/mapper/xvdf /mnt/e-mission-primary-db/
     ```
+
+- At this point, the server has three filesystems
+  - `usfs`: unencrypted system fs (e.g. `/usr/bin`)
+  - `uhfs`: unencrypted home fs (e.g. `/home/ubuntu`)
+  - `edfs`: encrypted data file system, if you chose to encrypt data (e.g. `/mnt/e-mission-primary-db`)
+- mongodb can be installed on `usfs`. This is the default if installing from a package manager
+- anaconda can be installed on `uhfs`. This makes it easy to install from a
+  tarball without worrying about `sudo`.
+  - install dependencies using `pip` after installing anaconda, so that the
+    modules are installed into the anaconda distribution
+- change `mongodb.conf` to point to data and log directory on `epfs` - e.g.
+    ```
+    dbpath=/mnt/e-mission-primary-db/mongodb
+    logpath=/mnt/e-mission-primary-db/mongodb/logs/mongod.log
+    ```
+    - restart `mongod`
+- check out the source code on `epfs` since the configuration contains access keys
+
 
 #### Decrypt + mount after reboot ####
 Note that if you encrypt the filesystem, you will need to decrypt the
