@@ -20,7 +20,7 @@ While following the instructions to start the server, make sure to point to the 
   filesystem to store the data</a>
 
 ### Configure the server ###
-All server configuration files are in `conf`. You need to copy the sample files - e.g.
+All server configuration files are in `conf`. You need to copy the corresponding sample files to copy specific functionality - e.g.
 
 ```
 $ cp conf/net/ext_service/habitica.json.sample conf/net/ext_service/habitica.json
