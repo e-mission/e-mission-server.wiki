@@ -187,55 +187,11 @@ These are also cronjobs so the same techniques as the previous section (https://
 
 ### cryptfs (suggested) ###
 If you are running your server on a cloud provider, and want to ensure that the
-cloud provider cannot access your data by looking at the files directly, you need to encrypt your filesystem. Some cloud providers provide encrypted storage solutions such as EBS on AWS, but they do not allow you to specify the encryption key. In order to have more control, you can use an encrypted
-filesystem such as cryptfs. Instructions for using cryptfs on ubuntu are at
-http://sleepyhead.de/howto/?href=cryptpart
+cloud provider cannot access your data by looking at the files directly, you need to encrypt your filesystem. Some cloud providers provide encrypted storage solutions such as EBS on AWS, but they do not allow you to specify the encryption key (*NOTE*: This may have recently changed. Need to look up AWS key management services).
 
-#### EBS example ####
-For example, if you wanted to store your data on an EBS drive on amazon, you would use the following steps:
-- Create new EBS storage using AWS console
-- Attach the storage to the server (say as `/dev/xvdf`)
-- Check that the storage is empty 
-    ```
-    sudo file -s /dev/xvdf
-    Data
-    ```
-- Confirm that your server supports cryptfs
-    ```
-    ubuntu@ip-10-203-173-119:/home/e-mission$ cryptsetup --help | grep luks
-                                          for luksFormat
-      -M, --type=STRING                   Type of device metadata: luks, plain,
-    ...
-    ```
-- Create an encrypted filesystem on the disk
-    ```
-    sudo cryptsetup -y luksFormat /dev/xvdf
-    sudo cryptsetup luksOpen /dev/xvdf xvdf
-    sudo mkfs -t ext4 /dev/mapper/xvdf
-    ```
-- Mount it on the server
-    ```
-    sudo mkdir -p /mnt/e-mission-primary-db
-    sudo mount /dev/mapper/xvdf /mnt/e-mission-primary-db/
-    ```
+In order to have more control, you can use an encrypted filesystem such as cryptfs. Instructions for using cryptfs on ubuntu are at http://sleepyhead.de/howto/?href=cryptpart. You want to ensure that the partitions for data and logs are encrypted - data for obvious reasons, and logs because they print a lot of private information that can potentially be reconstructed.
 
-- At this point, the server has three filesystems
-  - `usfs`: unencrypted system fs (e.g. `/usr/bin`)
-  - `uhfs`: unencrypted home fs (e.g. `/home/ubuntu`)
-  - `edfs`: encrypted data file system, if you chose to encrypt data (e.g. `/mnt/e-mission-primary-db`)
-- mongodb can be installed on `usfs`. This is the default if installing from a package manager
-- anaconda can be installed on `uhfs`. This makes it easy to install from a
-  tarball without worrying about `sudo`.
-  - install dependencies using `pip` after installing anaconda, so that the
-    modules are installed into the anaconda distribution
-- change `mongodb.conf` to point to data and log directory on `epfs` - e.g.
-    ```
-    dbpath=/mnt/e-mission-primary-db/mongodb
-    logpath=/mnt/e-mission-primary-db/mongodb/logs/mongod.log
-    ```
-    - restart `mongod`
-- check out the source code on `epfs` since the configuration contains access keys
-
+In order to ensure that a disk is mount encrypted, use the cryptfs instruction to create and open it in encrypted mode. Then you can simply replace the instructions using an unencrypted disk with the instructions for using an encrypted disk. For example, if you were going to use `/dev/foo`, you would first follow the instructions at http://sleepyhead.de/howto/?href=cryptpart to get `/dev/mapper/foo`. Then instead of creating a filesystem on and mounting `/dev/foo`, you would perform the same operations on `/dev/mapper/foo`.
 
 #### Decrypt + mount after reboot ####
 Note that if you encrypt the filesystem, you will need to decrypt the
@@ -243,8 +199,8 @@ filesystem every time you reboot to allow the OS to continue accessing the data
 on it.
 
 ```
-$ sudo cryptsetup luksOpen /dev/xvdf xvdf
-$ sudo mount /dev/mapper/xvdf /mnt/e-mission-primary-db
+$ sudo cryptsetup luksOpen /dev/foo foo
+$ sudo mount /dev/mapper/foo <mount_point>
 ```
 
 ### Running behind a reverse proxy/load balancer ###
