@@ -1,6 +1,6 @@
 ## Tools to use ##
 The main tools that you will want to use for troubleshooting are:
-- the logs that you configured in conf/log
+- the logs that you configured in `conf/log` when you set up the server
 - exploration of the collected data
 
 You can use standard unix tools (`grep`, `less`, ...) to explore the logs - some particular logs to look for in particular scenarios are detailed below.
