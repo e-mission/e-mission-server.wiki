@@ -3,7 +3,7 @@ The main tools that you will want to use for troubleshooting are:
 - the logs that you configured in conf/log
 - exploration of the collected data
 
-You don't need any special instructions to use the log files - some particular logs to look for in particular scenarios are detailed below.
+You can use standard unix tools (`grep`, `less`, ...) to explore the logs - some particular logs to look for in particular scenarios are detailed below.
 
 You can start exploring the data by running the sample python code in the sample (`[Timeseries_Sample.ipynb](https://github.com/e-mission/e-mission-server/blob/master/Timeseries_Sample.ipynb)`).
 
