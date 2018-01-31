@@ -1,3 +1,18 @@
+## Tools to use ##
+The main tools that you will want to use for troubleshooting are:
+- the logs that you configured in conf/log
+- exploration of the collected data
+
+You don't need any special instructions to use the log files - some particular logs to look for in particular scenarios are detailed below.
+
+You can start exploring the data by running the sample python code in the sample (`[Timeseries_Sample.ipynb](https://github.com/e-mission/e-mission-server/blob/master/Timeseries_Sample.ipynb)`).
+
+You can run the sample code from a terminal by using the ipython console (`e-mission-server$ ./e-mission-ipy.bash`) and copy-pasting the commands.
+
+Alternatively, you can start a notebook server and run the notebook directly. Instructions for starting a notebook server on a remote host are not e-mission specific - but if you want an example, [this is the configuration](https://github.com/e-mission/e-mission-server/wiki/Multi-layer-stack#notebook-server) that I use in the reference server.
+
+## Troubleshooting time! ##
+
 ### Is the data getting to the server correctly? ###
 
 All background communication to the server happens using the usercache, we pull
