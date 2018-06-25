@@ -73,7 +73,7 @@ This option uses JWTs using the google identity solution. The JWTs are decrypted
 
 #### Configuration ####
 
-android and iOS keys from https://console.developers.google.com. Note that for android, we use the webserver key.
+android and iOS keys from https://console.developers.google.com. Note that for android, we use the webserver key. And for iOS, the key needs to be encoded into the native app as a URL type.
 If you have just created a set of keys, you can just duplicate them to make the old and new keys - e.g. in `conf/net/auth/google_auth.json`
 
 ```
@@ -83,3 +83,13 @@ If you have just created a set of keys, you can just duplicate them to make the 
   "ios_client_key" : "11111111111-iiiiiiiiiiiiiiii.apps.googleusercontent.com",
   "ios_client_key_new" : "11111111111-iiiiiiiiiiiiiiii.apps.googleusercontent.com",
 ```
+
+#### More details/FAQ ####
+
+1. **Q:** Can I use google auth with the devapp in order to test my development changes end to end?
+   **A:** Yes! But you still need to get tokens from me because the native app needs to have the right keystore/client ID configured in the URL schemes.
+1. **Q:** How do I get the tokens from you? **A:** [Send me your GPG public key, including create and exporting if needed](https://www.gnupg.org/gph/en/manual/c14.html). I will send you an encrypted client `connectionConfig.json` file. You can copy the values from the client file to the server file.
+1. When configuring the authentication on the server
+    1. **Q:** For android, do we use `webapp` or `android` as application type? **A:** `Web application`. You need to use the same web application clientID in both the client json and the server json. And unless you are planning to roll your own native app, you need to get the keys from me. Otherwise, the keystore that is configured for the project will be incorrect, and the auth won't work.
+    1. **Q:** For ios, do we use `webapp` or `ios`  as application type? **A:** `iOS`. Again, you need to use the same ID in both the client json and the server json. And unless you are planning to roll your own native app, you need to get the keys from me. Otherwise, the URL scheme(s) that are configured for in the app will be incorrect, and the auth won't work.
+    1. **Q:** By “client_key”, do you mean `clientID` or `clientSecret`? **A:** `clientID`
