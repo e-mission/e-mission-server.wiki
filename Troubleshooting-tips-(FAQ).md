@@ -13,6 +13,12 @@ Alternatively, you can start a notebook server and run the notebook directly. In
 
 ## Troubleshooting time! ##
 
+### I am getting a 500 error ###
+
+A [500 error code](https://en.wikipedia.org/wiki/List_of_HTTP_status_codes#5xx_Server_errors) means that there was an exception thrown by the server code. Exceptions are typically printed to the console, so
+- if you started the server directly, they will be visible in the screen where you started the server, and
+- if you started the server [using supervisord](https://github.com/e-mission/e-mission-server/wiki/Deploying-your-own-server-to-production#the-webserver), they will be in the `stdout_logfile` (e.g. `/mnt/logs/emission/emissionpy.out.log` in the example)
+
 ### Is the data getting to the server correctly? ###
 
 All background communication to the server happens using the usercache, we pull
