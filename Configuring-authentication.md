@@ -98,7 +98,7 @@ If you have just created a set of keys, you can just duplicate them to make the 
      **A:** `Web application`. You need to use the same web application clientID in both the client json and the server json. And unless you are planning to roll your own native app, you need to get the keys from me. Otherwise, the keystore that is configured for the project will be incorrect, and the auth won't work.
     1. **Q:** For ios, do we use `webapp` or `ios`  as application type? 
 
-            **A:** `iOS`. Again, you need to use the same ID in both the client json and the server json. And unless you are planning to roll your own native app, you need to get the keys from me. Otherwise, the URL scheme(s) that are configured for in the app will be incorrect, and the auth won't work.
+       **A:** `iOS`. Again, you need to use the same ID in both the client json and the server json. And unless you are planning to roll your own native app, you need to get the keys from me. Otherwise, the URL scheme(s) that are configured for in the app will be incorrect, and the auth won't work.
     1. **Q:** By “client_key”, do you mean `clientID` or `clientSecret`? 
 
              **A:** `clientID`
